@@ -1,17 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
 import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  Briefcase,
   Check,
   CheckCircle2,
   Code2,
   Copy,
   ExternalLink,
   Github,
-  GraduationCap,
   Layers,
   LayoutGrid,
   Linkedin,
@@ -19,13 +17,14 @@ import {
   Mail,
   MapPin,
   Search,
-  Sparkles,
-  Trophy
+  Sparkles
 } from "lucide-react";
 
 import Hero3DCore from "./components/Hero3DCore";
 import MagneticButton from "./components/MagneticButton";
+import MagneticCursor from "./components/MagneticCursor";
 import ScrollSnapRail from "./components/ScrollSnapRail";
+import InteractiveTimeline from "./components/InteractiveTimeline";
 import ProjectModal from "./components/ProjectModal";
 import CommandPalette from "./components/CommandPalette";
 import {
@@ -34,7 +33,7 @@ import {
   MaskedReveal,
   MotionTiltCard
 } from "./components/MotionPrimitives";
-import { EXPERIENCE, PROFILE, PROJECTS, SKILLS, STATS, TARGET_ROLES } from "./data/portfolioData";
+import { PROFILE, PROJECTS, SKILLS, STATS, TARGET_ROLES } from "./data/portfolioData";
 
 const HERO_ROLES = [
   "Software Engineer",
@@ -53,8 +52,13 @@ export default function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
-  const { scrollYProgress } = useScroll();
+  const { scrollY, scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 28, restDelta: 0.001 });
+
+  // Scroll velocity for kinetic marquee skew
+  const scrollVelocity = useVelocity(scrollY);
+  const smoothVelocity = useSpring(scrollVelocity, { damping: 40, stiffness: 280 });
+  const marqueeSkew = useTransform(smoothVelocity, [-1600, 1600], [-6, 6]);
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -86,6 +90,9 @@ export default function App() {
 
   return (
     <div className="studio-backdrop min-h-screen text-[#faf5fb] overflow-x-hidden">
+      {/* Custom Fluid Magnetic Cursor */}
+      <MagneticCursor />
+
       {/* Top Scroll Progress Bar */}
       <motion.div
         style={{ scaleX }}
@@ -103,6 +110,7 @@ export default function App() {
           href="#top"
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
+          data-cursor="HOME"
           className="flex items-center gap-2.5 group"
         >
           <motion.span
@@ -121,12 +129,13 @@ export default function App() {
           {[
             { href: "#roles", label: "Tracks" },
             { href: "#projects", label: "Projects" },
-            { href: "#experience", label: "Experience" },
+            { href: "#experience", label: "Timeline" },
             { href: "#contact", label: "Contact" }
           ].map((link) => (
             <motion.a
               key={link.href}
               href={link.href}
+              data-cursor="GO"
               whileHover={{ y: -2, color: "#ff78bc" }}
               whileTap={{ scale: 0.95 }}
               transition={{ type: "spring", stiffness: 360, damping: 20 }}
@@ -142,6 +151,7 @@ export default function App() {
           <motion.button
             type="button"
             onClick={() => setPaletteOpen(true)}
+            data-cursor="SEARCH"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-pink-300/20 text-xs text-pink-100 hover:border-[#ff4da6] cursor-pointer transition"
@@ -154,6 +164,7 @@ export default function App() {
             href={PROFILE.github}
             target="_blank"
             rel="noreferrer"
+            data-cursor="GITHUB"
             whileHover={{ scale: 1.1, rotate: 6 }}
             whileTap={{ scale: 0.92 }}
             aria-label="GitHub"
@@ -163,7 +174,9 @@ export default function App() {
           </motion.a>
           <MagneticButton
             href="#contact"
-            className="px-4 py-2 rounded-full bg-gradient-to-r from-[#ff4da6] to-[#ff7a59] text-white font-bold text-xs shadow-lg shadow-pink-500/20"
+            data-cursor="HIRE"
+            variant="primary"
+            className="px-4 py-2 rounded-full text-xs font-bold"
           >
             Hire / Connect
           </MagneticButton>
@@ -224,6 +237,7 @@ export default function App() {
                 Darshan University (<span className="text-[#ff78bc] font-bold">8.64 CGPA</span>) and Teaching Assistant for T-SQL &amp; Data Structures. I build ASP.NET Core / React platforms, 91.34%-accurate ML pipelines, and SQL/SciPy analytics.
               </motion.p>
 
+              {/* Webflow button-interactions-p1 inspired CTAs */}
               <motion.div
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -232,23 +246,32 @@ export default function App() {
               >
                 <MagneticButton
                   href="#projects"
-                  className="px-6 py-3.5 rounded-full bg-gradient-to-r from-[#ff4da6] to-[#ff7a59] text-white font-bold text-sm shadow-xl shadow-pink-500/25"
+                  variant="primary"
+                  data-cursor="PROJECTS"
+                  icon={ArrowUpRight}
+                  className="px-6 py-3.5 rounded-full text-sm font-bold"
                 >
-                  Explore 8 Projects <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  Explore 8 Projects
                 </MagneticButton>
                 <MagneticButton
                   href="#roles"
-                  className="px-6 py-3.5 rounded-full glass-card text-white font-semibold text-sm"
+                  variant="glass"
+                  data-cursor="ROLES"
+                  icon={ArrowRight}
+                  className="px-6 py-3.5 rounded-full text-sm font-semibold"
                 >
-                  Role Fit Matrix <ArrowRight className="w-4 h-4 text-[#ff78bc] transition-transform group-hover:translate-x-0.5" />
+                  Role Fit Matrix
                 </MagneticButton>
                 <MagneticButton
                   href={PROFILE.techfestDrive}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-5 py-3.5 rounded-full glass-card text-white font-semibold text-sm"
+                  variant="glass"
+                  data-cursor="DRIVE"
+                  icon={Sparkles}
+                  className="px-5 py-3.5 rounded-full text-sm font-semibold"
                 >
-                  <Sparkles className="w-4 h-4 text-[#ff8a5c] transition-transform group-hover:rotate-12" /> TechFest Drive
+                  TechFest Drive
                 </MagneticButton>
               </motion.div>
 
@@ -278,6 +301,7 @@ export default function App() {
               <motion.div
                 whileHover={{ scale: 1.04 }}
                 transition={{ type: "spring", stiffness: 200, damping: 18 }}
+                data-cursor="3D ORBIT"
                 className="animate-float-slow"
               >
                 <Hero3DCore />
@@ -296,6 +320,7 @@ export default function App() {
 
           <motion.a
             href="#roles"
+            data-cursor="NEXT"
             initial={{ opacity: 0 }}
             animate={{ opacity: 0.85, y: [0, 6, 0] }}
             transition={{ opacity: { delay: 0.9 }, y: { duration: 2.1, repeat: Infinity, ease: "easeInOut" } }}
@@ -305,6 +330,29 @@ export default function App() {
             <ArrowDown className="w-3.5 h-3.5" />
           </motion.a>
         </section>
+
+        {/* KINETIC INFINITE MARQUEE RIBBON (Webflow & Blaise Posmyouck inspired) */}
+        <motion.div
+          style={{ skewX: marqueeSkew }}
+          className="-mx-4 sm:-mx-6 overflow-hidden py-4 space-y-2 select-none border-y border-pink-400/15"
+        >
+          <div className="animate-marquee gap-8">
+            <span className="font-display font-extrabold text-2xl sm:text-3xl uppercase tracking-wider stroke-text-faint">
+              SOFTWARE ENGINEER · ASP.NET CORE 10 · REACT 19 · FASTAPI · 91.34% SVM ACCURACY · T-SQL TEACHING ASSISTANT · LEETCODE ·
+            </span>
+            <span className="font-display font-extrabold text-2xl sm:text-3xl uppercase tracking-wider stroke-text-faint">
+              SOFTWARE ENGINEER · ASP.NET CORE 10 · REACT 19 · FASTAPI · 91.34% SVM ACCURACY · T-SQL TEACHING ASSISTANT · LEETCODE ·
+            </span>
+          </div>
+          <div className="animate-marquee-reverse gap-8">
+            <span className="font-editorial italic font-bold text-2xl sm:text-3xl tracking-wide text-gradient opacity-90">
+              8.64 CGPA · Darshan University · Smart India Hackathon · Retail Analytics &amp; RFM · SciPy Hypothesis Testing ·
+            </span>
+            <span className="font-editorial italic font-bold text-2xl sm:text-3xl tracking-wide text-gradient opacity-90">
+              8.64 CGPA · Darshan University · Smart India Hackathon · Retail Analytics &amp; RFM · SciPy Hypothesis Testing ·
+            </span>
+          </div>
+        </motion.div>
 
         {/* CHAPTER 02: ENGINEERING TRACKS / ROLE FIT MATRIX */}
         <section
@@ -353,6 +401,7 @@ export default function App() {
                 <motion.button
                   key={r.id}
                   type="button"
+                  data-cursor="TRACK"
                   whileHover={{ scale: 1.04 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => setActiveRoleId(r.id)}
@@ -409,9 +458,12 @@ export default function App() {
                     </div>
                     <MagneticButton
                       onClick={() => jumpToProjectsWithCategory(activeRole.matchingCategory)}
-                      className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#ff4da6] to-[#ff7a59] text-white text-xs font-bold cursor-pointer"
+                      variant="primary"
+                      icon={ArrowRight}
+                      data-cursor="FILTER"
+                      className="px-5 py-2.5 rounded-full text-xs font-bold"
                     >
-                      Filter {activeRole.matchingCategory} Projects <ArrowRight className="w-3.5 h-3.5" />
+                      Filter {activeRole.matchingCategory} Projects
                     </MagneticButton>
                   </div>
 
@@ -480,6 +532,7 @@ export default function App() {
                     <motion.button
                       key={cat}
                       type="button"
+                      data-cursor="CAT"
                       whileHover={{ scale: 1.04 }}
                       whileTap={{ scale: 0.95 }}
                       onClick={() => {
@@ -542,6 +595,7 @@ export default function App() {
                   <MotionTiltCard
                     key={proj.id}
                     delay={idx * 0.06}
+                    data-cursor="EXPAND"
                     onClick={() => setSelectedProject(proj)}
                     className="rounded-3xl p-6 cursor-pointer group h-full"
                   >
@@ -581,9 +635,8 @@ export default function App() {
                         </div>
 
                         <div className="flex items-center justify-between text-xs font-semibold pt-1">
-                          <span className="text-[#ff8a5c] inline-flex items-center gap-1">
-                            Case Study{" "}
-                            <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                          <span className="text-[#ff8a5c] inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                            Case Study <ArrowUpRight className="w-3.5 h-3.5" />
                           </span>
                           <div className="flex items-center gap-3" onClick={(e) => e.stopPropagation()}>
                             {proj.liveUrl && (
@@ -591,8 +644,9 @@ export default function App() {
                                 href={proj.liveUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                whileHover={{ scale: 1.08 }}
-                                className="text-pink-100 hover:text-[#ff78bc] inline-flex items-center gap-1"
+                                data-cursor="LIVE"
+                                whileHover={{ scale: 1.1, color: "#ff78bc" }}
+                                className="text-pink-100 inline-flex items-center gap-1"
                               >
                                 Live <ExternalLink className="w-3 h-3" />
                               </motion.a>
@@ -602,8 +656,9 @@ export default function App() {
                                 href={proj.repoUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                whileHover={{ scale: 1.08 }}
-                                className="text-pink-100 hover:text-[#ff78bc] inline-flex items-center gap-1"
+                                data-cursor="CODE"
+                                whileHover={{ scale: 1.1, color: "#ff78bc" }}
+                                className="text-pink-100 inline-flex items-center gap-1"
                               >
                                 Code <Github className="w-3 h-3" />
                               </motion.a>
@@ -636,6 +691,7 @@ export default function App() {
                           viewport={{ once: true, amount: 0.1 }}
                           transition={{ duration: 0.4, delay: idx * 0.04, ease: easeExpo }}
                           whileHover={{ x: 6 }}
+                          data-cursor="INSPECT"
                           onMouseEnter={() => setHoveredIdx(idx)}
                           onClick={() => setSelectedProject(proj)}
                           className={`relative flex items-center justify-between gap-4 py-4 px-3 rounded-xl cursor-pointer transition-colors ${
@@ -708,18 +764,24 @@ export default function App() {
                         <div className="flex flex-wrap gap-2.5 pt-1">
                           <MagneticButton
                             onClick={() => setSelectedProject(activePreview)}
-                            className="px-4 py-2 rounded-full bg-gradient-to-r from-[#ff4da6] to-[#ff7a59] text-white font-bold text-xs cursor-pointer"
+                            variant="primary"
+                            icon={ArrowUpRight}
+                            data-cursor="EXPAND"
+                            className="px-4 py-2 rounded-full text-xs font-bold"
                           >
-                            Full Details <ArrowUpRight className="w-3.5 h-3.5" />
+                            Full Details
                           </MagneticButton>
                           {activePreview.liveUrl && (
                             <MagneticButton
                               href={activePreview.liveUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="px-4 py-2 rounded-full glass-card text-white font-semibold text-xs"
+                              variant="glass"
+                              data-cursor="DEMO"
+                              icon={ExternalLink}
+                              className="px-4 py-2 rounded-full text-xs font-semibold"
                             >
-                              Live Demo <ExternalLink className="w-3.5 h-3.5 text-[#ff8a5c]" />
+                              Live Demo
                             </MagneticButton>
                           )}
                         </div>
@@ -732,7 +794,7 @@ export default function App() {
           </AnimatePresence>
         </section>
 
-        {/* CHAPTER 04: EXPERIENCE, EDUCATION & TECHNICAL SKILLS */}
+        {/* CHAPTER 04: INTERACTIVE ANIMATED TIMELINE & TECHNICAL SKILLS */}
         <section
           id="experience"
           className="snap-chapter min-h-screen flex flex-col justify-center py-20 space-y-10"
@@ -748,60 +810,60 @@ export default function App() {
               04 · Background &amp; Craft
             </motion.span>
             <h2 className="text-3xl sm:text-5xl font-display font-bold text-white">
-              <MaskedReveal>Experience, Education </MaskedReveal>
+              <MaskedReveal>Interactive </MaskedReveal>
               <MaskedReveal delay={0.08}>
-                <span className="font-editorial italic font-semibold text-gradient">&amp; Stack</span>
+                <span className="font-editorial italic font-semibold text-gradient">
+                  Timeline &amp; Stack
+                </span>
               </MaskedReveal>
             </h2>
           </div>
 
-          <div className="grid lg:grid-cols-12 gap-7">
-            <div className="lg:col-span-6 space-y-5">
-              <MotionTiltCard delay={0.05} className="rounded-3xl p-6 space-y-3">
-                <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-[#ff8a5c] font-bold">
-                  <GraduationCap className="w-4 h-4" /> Education
-                </div>
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="text-xl font-display font-bold text-white">Darshan University</h3>
-                  <span className="font-mono text-xs font-bold text-[#ff78bc]">8.64 / 10 CGPA</span>
-                </div>
-                <p className="text-sm text-pink-100/80">
-                  B.Tech in Computer Science &amp; Engineering (2024 – 2028) · Rajkot, Gujarat
-                </p>
-              </MotionTiltCard>
+          <div className="grid lg:grid-cols-12 gap-8 items-start">
+            {/* Left: Dynamic Scroll-Drawing Interactive Timeline */}
+            <div className="lg:col-span-7">
+              <InteractiveTimeline />
+            </div>
 
-              <MotionTiltCard delay={0.12} disableTilt className="rounded-3xl p-6 space-y-5">
-                <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-[#ff78bc] font-bold">
-                  <Briefcase className="w-4 h-4" /> Mentorship &amp; Leadership
-                </div>
-                {EXPERIENCE.map((exp, idx) => (
-                  <motion.div
-                    key={idx}
-                    initial={{ opacity: 0, x: -14 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true, amount: 0.3 }}
-                    transition={{ delay: 0.1 + idx * 0.08, duration: 0.45, ease: easeExpo }}
-                    className="relative border-l-2 border-[#ff4da6]/45 pl-4 space-y-1"
-                  >
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#ff4da6] absolute -left-[6px] top-1.5 shadow-[0_0_8px_rgba(255,77,166,0.8)]" />
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h4 className="font-display font-bold text-white text-base">{exp.role}</h4>
-                      <span className="font-mono text-xs text-[#ff8a5c]">{exp.duration}</span>
-                    </div>
-                    <div className="text-xs text-pink-200/70">{exp.org}</div>
-                    <p className="text-sm text-pink-50/85 leading-relaxed">{exp.points[0]}</p>
-                  </motion.div>
-                ))}
-              </MotionTiltCard>
+            {/* Right: Technical Skills Stack */}
+            <div className="lg:col-span-5 space-y-4">
+              <div className="text-xs uppercase tracking-[0.2em] text-[#ff78bc] font-bold pb-1">
+                Core Proficiencies &amp; Tooling
+              </div>
 
-              <MotionTiltCard delay={0.18} className="rounded-3xl p-6 space-y-3">
-                <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-[#5eead4] font-bold">
-                  <Trophy className="w-4 h-4 animate-pulse" /> Problem Solving &amp; Profiles
+              {SKILLS.map((sg, gi) => (
+                <MotionTiltCard
+                  key={sg.group}
+                  delay={0.06 + gi * 0.07}
+                  className="rounded-2xl p-5 space-y-2.5"
+                >
+                  <div className="text-xs uppercase tracking-[0.18em] text-[#ff8a5c] font-bold">
+                    {sg.group}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {sg.items.map((skill, si) => (
+                      <motion.span
+                        key={skill}
+                        initial={{ opacity: 0, scale: 0.88 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
+                        viewport={{ once: true, amount: 0.2 }}
+                        transition={{ delay: gi * 0.04 + si * 0.02, duration: 0.28 }}
+                        whileHover={{ y: -2, scale: 1.07, borderColor: "rgba(255,77,166,0.6)" }}
+                        className="text-xs px-2.5 py-1 rounded-full bg-white/5 border border-pink-300/15 text-pink-50/90 cursor-default"
+                      >
+                        {skill}
+                      </motion.span>
+                    ))}
+                  </div>
+                </MotionTiltCard>
+              ))}
+
+              {/* Problem Solving Links */}
+              <MotionTiltCard delay={0.35} className="rounded-2xl p-5 space-y-3">
+                <div className="text-xs uppercase tracking-[0.18em] text-[#5eead4] font-bold">
+                  Problem Solving Profiles
                 </div>
-                <p className="text-sm text-pink-50/85">
-                  1st Position in competitive HackerRank coding contest; regular DSA practice across LeetCode &amp; Codeforces.
-                </p>
-                <div className="flex flex-wrap gap-2.5 pt-1">
+                <div className="flex flex-wrap gap-2">
                   {[
                     { label: "LeetCode", href: PROFILE.leetcode },
                     { label: "Codeforces", href: PROFILE.codeforces },
@@ -813,9 +875,10 @@ export default function App() {
                       href={item.href}
                       target="_blank"
                       rel="noreferrer"
-                      whileHover={{ y: -2, scale: 1.06 }}
+                      data-cursor="OPEN"
+                      whileHover={{ y: -2, scale: 1.06, borderColor: "#ff4da6" }}
                       whileTap={{ scale: 0.94 }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 border border-pink-300/20 text-xs font-semibold text-pink-100 hover:border-[#ff4da6] hover:text-white transition"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-pink-300/20 text-xs font-semibold text-pink-100 hover:text-white transition"
                     >
                       <Code2 className="w-3.5 h-3.5 text-[#ff8a5c]" />
                       {item.label}
@@ -823,35 +886,6 @@ export default function App() {
                   ))}
                 </div>
               </MotionTiltCard>
-            </div>
-
-            <div className="lg:col-span-6 grid sm:grid-cols-2 lg:grid-cols-1 gap-4">
-              {SKILLS.map((sg, gi) => (
-                <MotionTiltCard
-                  key={sg.group}
-                  delay={0.08 + gi * 0.08}
-                  className="rounded-3xl p-6 space-y-3"
-                >
-                  <div className="text-xs uppercase tracking-[0.2em] text-[#ff78bc] font-bold">
-                    {sg.group}
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {sg.items.map((skill, si) => (
-                      <motion.span
-                        key={skill}
-                        initial={{ opacity: 0, scale: 0.88 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
-                        viewport={{ once: true, amount: 0.2 }}
-                        transition={{ delay: gi * 0.05 + si * 0.025, duration: 0.3 }}
-                        whileHover={{ y: -2, scale: 1.07, borderColor: "rgba(255,77,166,0.55)" }}
-                        className="text-xs px-3 py-1 rounded-full bg-white/5 border border-pink-300/15 text-pink-50/90 cursor-default"
-                      >
-                        {skill}
-                      </motion.span>
-                    ))}
-                  </div>
-                </MotionTiltCard>
-              ))}
             </div>
           </div>
         </section>
@@ -871,7 +905,7 @@ export default function App() {
                       Software, Full-Stack, ML &amp; Data
                     </span>
                   </MaskedReveal>{" "}
-                  <MaskedReveal delay={0.12}>Internships</MaskedReveal>
+                  <MaskedReveal delay={0.12}>Roles</MaskedReveal>
                 </h2>
                 <p className="text-sm text-pink-100/80 flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-[#ff4da6] animate-bounce" /> {PROFILE.location} · {PROFILE.phone}
@@ -881,24 +915,32 @@ export default function App() {
               <div className="flex flex-wrap gap-3">
                 <MagneticButton
                   onClick={copyEmail}
-                  className="px-5 py-3.5 rounded-full bg-gradient-to-r from-[#ff4da6] to-[#ff7a59] text-white font-bold text-sm cursor-pointer shadow-lg shadow-pink-500/20"
+                  variant="primary"
+                  data-cursor="COPY"
+                  className="px-5 py-3.5 rounded-full text-sm font-bold"
                 >
-                  {copiedEmail ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                  {copiedEmail ? <Check className="w-4 h-4 text-emerald-300" /> : <Copy className="w-4 h-4" />}
                   {copiedEmail ? "Email Copied!" : PROFILE.email}
                 </MagneticButton>
                 <MagneticButton
                   href={`mailto:${PROFILE.email}`}
-                  className="px-5 py-3.5 rounded-full glass-card text-white font-semibold text-sm"
+                  variant="glass"
+                  data-cursor="MAIL"
+                  icon={Mail}
+                  className="px-5 py-3.5 rounded-full text-sm font-semibold"
                 >
-                  <Mail className="w-4 h-4 text-[#ff8a5c]" /> Mail
+                  Mail
                 </MagneticButton>
                 <MagneticButton
                   href={PROFILE.linkedin}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-5 py-3.5 rounded-full glass-card text-white font-semibold text-sm"
+                  variant="glass"
+                  data-cursor="LINKEDIN"
+                  icon={Linkedin}
+                  className="px-5 py-3.5 rounded-full text-sm font-semibold"
                 >
-                  <Linkedin className="w-4 h-4 text-[#ff8a5c]" /> LinkedIn
+                  LinkedIn
                 </MagneticButton>
               </div>
             </div>
