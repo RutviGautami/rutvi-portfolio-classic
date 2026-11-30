@@ -185,7 +185,7 @@ export default function App() {
     };
   }, []);
 
-  const categories = ["All", "Full-Stack", "AI & ML", "Creative Web"];
+  const categories = ["All", "Full-Stack", "Data Analytics", "AI & ML", "Creative Web"];
   const visibleProjects =
     filter === "All" ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
 
@@ -450,7 +450,7 @@ export default function App() {
               { label: "B.Tech CSE CGPA", target: 8.64, decimals: 2, suffix: " / 10", accent: "text-rose-gold" },
               { label: "Teaching Assistant", target: 12, decimals: 0, suffix: " Months", accent: "text-[#e879f9]" },
               { label: "SVM Model Accuracy", target: 91.34, decimals: 2, suffix: "%", accent: "text-[#5eead4]" },
-              { label: "Major Systems Built", target: 6, decimals: 0, suffix: "+ Apps", accent: "text-[#ff9c70]" }
+              { label: "Major Systems Built", target: 8, decimals: 0, suffix: "+ Apps", accent: "text-[#ff9c70]" }
             ].map((st, idx) => (
               <motion.div
                 key={st.label}

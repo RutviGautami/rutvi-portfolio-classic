@@ -116,6 +116,46 @@ export const PROJECTS = [
     architecture: "React + Bootstrap 5 Client -> Express.js REST API -> Persistent Data Store / SQL -> Live Reporting & CSV/PDF Export"
   },
   {
+    id: "retail-analytics",
+    title: "Retail Revenue, RFM & Customer Analytics",
+    subtitle: "SQL Window Analytics + K-Means Segmentation",
+    category: "Data Analytics",
+    gradient: "from-[#ff4da6]/22 via-[#ff8f5c]/14 to-[#facc15]/14",
+    borderAccent: "hover:border-[#ff8f5c]/65",
+    badge: "SQLite + Python RFM + Dashboard",
+    repoUrl: "https://github.com/RutviGautami/Retail-Customer-Analytics",
+    liveUrl: "https://rutvigautami.github.io/Retail-Customer-Analytics/",
+    stack: ["SQLite (CTEs, LAG, DENSE_RANK)", "Python Pandas", "Scikit-learn K-Means", "Seaborn", "Chart.js"],
+    summary:
+      "Analyzed 2,178 orders (₹65.19L revenue) across 650 customers using SQLite window queries, quartile RFM scoring (80.62% repeat buyer rate), and K-Means clustering on Mall Customers.",
+    highlights: [
+      "Wrote SQLite CTEs with LAG() month-over-month growth, DENSE_RANK() category product rankings, regional margin aggregation, and discount-impact tracking.",
+      "Built quartile RFM segmentation identifying 177 Champions driving ₹33.08L revenue (46.33% Pareto top-20% share) plus K-Means (K=5) clustering on Mall_Customers.csv.",
+      "Automated chart generation (Matplotlib/Seaborn) and deployed a live Chart.js KPI dashboard backed by computed JSON telemetry."
+    ],
+    architecture: "Normalized SQLite DB + Mall CSV -> SQL CTEs & Window Functions -> Pandas RFM & K-Means -> Seaborn Charts & Live Chart.js Dashboard"
+  },
+  {
+    id: "statistical-eda",
+    title: "Clinical & Education Statistical EDA Suite",
+    subtitle: "Hypothesis Testing & Risk Stratification",
+    category: "Data Analytics",
+    gradient: "from-[#c084fc]/22 via-[#ff4da6]/14 to-[#34d399]/14",
+    borderAccent: "hover:border-[#5eead4]/65",
+    badge: "Pandas + SciPy + SQLite",
+    repoUrl: "https://github.com/RutviGautami/Statistical-EDA-Analytics",
+    liveUrl: "https://rutvigautami.github.io/Statistical-EDA-Analytics/",
+    stack: ["Python Pandas", "SciPy Stats", "SQLite CASE/CTEs", "Seaborn Heatmaps", "Chart.js"],
+    summary:
+      "End-to-end statistical EDA across 2,793 real records (heart.csv, diabetes.csv, StudentsPerformance.csv) featuring anomaly imputation (652 zero values), SQL risk bands, and Welch/Mann-Whitney tests.",
+    highlights: [
+      "Cleaned 652 biologically impossible zero entries across 768 clinical diabetes records using group-median imputation before running SQLite glucose/BMI risk stratification.",
+      "Verified statistical significance via SciPy: Diabetic vs Non-Diabetic glucose (142.3 vs 110.6 mg/dL, p=8.30e-42), heart rate thalach difference (p=4.79e-43), and +7.63 pt test-prep uplift (p=4.43e-17).",
+      "Generated cardiovascular correlation heatmaps and exam score distribution boxplots alongside an interactive live web report."
+    ],
+    architecture: "Raw Clinical & Exam CSVs -> Median Anomaly Imputation -> SQLite Risk Queries -> SciPy Hypothesis Tests -> Live Chart.js Explorer"
+  },
+  {
     id: "techfest",
     title: "TechFest Interactive Web & 3D Suite",
     subtitle: "High-Motion Event & Creative Web Builds",
@@ -203,16 +243,16 @@ export const TARGET_ROLES = [
     code: "Track III · Data & Analytics",
     accent: "from-[#ff8f5c] to-[#facc15]",
     borderAccent: "border-[#ff8f5c]/45",
-    headline: "Turning relational schemas, aggregations, and telemetry into clear stories.",
+    headline: "Turning SQL queries, statistical tests, and customer metrics into decisions.",
     pitch:
-      "Uniting 6 months of T-SQL Teaching Assistant mentorship with Pandas transformations, MongoDB aggregation pipelines, and visual Recharts & Leaflet GIS dashboards.",
+      "Uniting 6 months of T-SQL Teaching Assistant mentorship with SQLite window functions, SciPy hypothesis testing, Pandas RFM segmentation, and live Chart.js/Recharts dashboards.",
     proofPoints: [
-      "6 months as T-SQL Teaching Assistant mentoring batches on joins, constraints, stored procedures, triggers, UDFs, and cursors.",
-      "Designed normalized schemas in SQL Server & MySQL alongside MongoDB aggregation and $lookup pipelines.",
-      "Built role-based analytics dashboards (Recharts) and polar telemetry + wind-chill risk visuals in POLARIS."
+      "Retail Analytics: Queried 2,178 orders (₹65.19L revenue) with SQL CTEs/LAG/DENSE_RANK and built quartile RFM + K-Means customer segments.",
+      "Statistical EDA Suite: Imputed 652 clinical anomalies across 2,793 real records and ran Welch's t-test & Mann-Whitney U tests (p < 1e-16).",
+      "6 months as T-SQL Teaching Assistant guiding students across joins, constraints, stored procedures, triggers, and cursors."
     ],
-    tools: ["T-SQL / SQL Server", "PostgreSQL & MySQL", "MongoDB Aggregation", "Pandas", "Recharts", "Leaflet GIS"],
-    matchingCategory: "AI & ML"
+    tools: ["SQL (T-SQL / SQLite)", "Python Pandas", "SciPy Hypothesis Testing", "RFM & K-Means", "Chart.js & Recharts", "Seaborn"],
+    matchingCategory: "Data Analytics"
   },
   {
     id: "fullstack",
