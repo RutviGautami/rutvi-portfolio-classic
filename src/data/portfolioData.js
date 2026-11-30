@@ -28,6 +28,7 @@ export const PROJECTS = [
     gradient: "from-cyan-500/20 via-blue-500/10 to-indigo-500/20",
     borderAccent: "hover:border-cyan-400/60",
     badge: "ASP.NET Core 10 + React 18",
+    repoUrl: "https://github.com/RutviGautami/SPMS-FullStack",
     stack: ["C#", "ASP.NET Core 10", "EF Core", "SQL Server", "JWT + Refresh Tokens", "FluentValidation", "React 18", "Tailwind CSS", "Recharts"],
     summary:
       "Full-stack academic project and task portal backed by 12 RESTful ASP.NET Core controllers, SQL Server, JWT refresh-token rotation, and role-based analytics dashboards.",
@@ -46,6 +47,7 @@ export const PROJECTS = [
     gradient: "from-fuchsia-500/20 via-pink-500/10 to-violet-500/20",
     borderAccent: "hover:border-pink-400/60",
     badge: "91.34% SVM Accuracy",
+    repoUrl: "https://github.com/RutviGautami/BeatSync-AI",
     stack: ["Python", "FastAPI", "Scikit-learn", "Librosa", "NumPy", "React 19", "Framer Motion", "Web Audio API"],
     summary:
       "End-to-end machine learning audio classifier trained on 57 spectral features across 10 GTZAN genres, benchmarking 7 models and serving real-time inference via FastAPI.",
@@ -64,6 +66,7 @@ export const PROJECTS = [
     gradient: "from-teal-500/20 via-cyan-500/10 to-sky-500/20",
     borderAccent: "hover:border-teal-400/60",
     badge: "SIH 2026 • Team AUTOMINDS",
+    repoUrl: "https://github.com/RutviGautami/sih-polar-science-hub",
     stack: ["React 18", "Leaflet GIS", "Recharts", "Node.js", "Express", "MongoDB", "Python FastAPI", "PyPDF2", "Gemini 1.5 Flash (RAG)"],
     summary:
       "Integrated Polar Science Outreach, Knowledge Repository & Media Portal for MoES featuring dual-pole GIS mapping, weather risk telemetry, and page-cited RAG AI.",
@@ -82,6 +85,8 @@ export const PROJECTS = [
     gradient: "from-amber-500/20 via-orange-500/10 to-rose-500/20",
     borderAccent: "hover:border-amber-400/60",
     badge: "React 19 + PDF.js + JSZip",
+    repoUrl: "https://github.com/RutviGautami/MCQ-Hub-AI",
+    liveUrl: "https://rutvigautami.github.io/MCQ-Hub-AI/",
     stack: ["React 19", "Vite", "Tailwind CSS v4", "PDF.js", "JSZip", "Gemini API", "OpenAI API"],
     summary:
       "Interactive AI exam platform that parses PDF and PPTX slides directly in the browser to extract topics and generate slide-cited MCQs with 5 study modes.",
@@ -100,6 +105,7 @@ export const PROJECTS = [
     gradient: "from-indigo-500/20 via-purple-500/10 to-blue-500/20",
     borderAccent: "hover:border-indigo-400/60",
     badge: "Express.js + React",
+    repoUrl: "https://github.com/RutviGautami/SMMS-FullStack",
     stack: ["React", "React Router", "Bootstrap 5", "Node.js", "Express.js", "PostgreSQL / SQL"],
     summary:
       "Multi-role Admin, Mentor, and Student portal for mentor allocation, CSV bulk student import, session scheduling, bidirectional feedback, and CSV/PDF reporting.",

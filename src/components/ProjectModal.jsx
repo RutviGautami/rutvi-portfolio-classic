@@ -1,6 +1,6 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Layers, ExternalLink, CheckCircle2 } from "lucide-react";
+import { X, Layers, ExternalLink, CheckCircle2, Github } from "lucide-react";
 
 export default function ProjectModal({ project, onClose }) {
   return (
@@ -72,16 +72,38 @@ export default function ProjectModal({ project, onClose }) {
               ))}
             </div>
 
-            {project.externalUrl && (
-              <div className="pt-2 flex justify-end">
-                <a
-                  href={project.externalUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-semibold text-sm hover:opacity-90 transition"
-                >
-                  Open TechFest Drive Portfolio <ExternalLink className="w-4 h-4" />
-                </a>
+            {(project.externalUrl || project.repoUrl || project.liveUrl) && (
+              <div className="pt-2 flex flex-wrap justify-end gap-3">
+                {project.repoUrl && (
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold text-sm transition"
+                  >
+                    <Github className="w-4 h-4" /> View Source
+                  </a>
+                )}
+                {project.liveUrl && (
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-semibold text-sm hover:opacity-90 transition"
+                  >
+                    Open Live App <ExternalLink className="w-4 h-4" />
+                  </a>
+                )}
+                {project.externalUrl && (
+                  <a
+                    href={project.externalUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-semibold text-sm hover:opacity-90 transition"
+                  >
+                    Open TechFest Drive Portfolio <ExternalLink className="w-4 h-4" />
+                  </a>
+                )}
               </div>
             )}
           </motion.div>
