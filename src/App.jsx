@@ -52,7 +52,7 @@ function MaskedReveal({ children, delay = 0 }) {
         initial={{ y: "115%", opacity: 0 }}
         whileInView={{ y: "0%", opacity: 1 }}
         viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.85, delay, ease: easeExpo }}
+        transition={{ duration: 0.8, delay, ease: easeExpo }}
         className="inline-block"
       >
         {children}
@@ -62,9 +62,9 @@ function MaskedReveal({ children, delay = 0 }) {
 }
 
 /**
- * Interactive Exhibition Card with radial pointer spotlight lighting
+ * Interactive Colorful Jewel Exhibition Card with pointer-follow prismatic spotlight
  */
-function SpotlightCard({ children, className = "", onClick }) {
+function SpotlightCard({ children, className = "", gradient = "", onClick, dataCursor }) {
   const ref = useRef(null);
   const [coords, setCoords] = useState({ x: 0, y: 0, active: false });
 
@@ -77,7 +77,8 @@ function SpotlightCard({ children, className = "", onClick }) {
   return (
     <TiltCard
       onClick={onClick}
-      className={`relative overflow-hidden aether-panel aether-card-glow ${className}`}
+      dataCursor={dataCursor}
+      className={`relative overflow-hidden velvet-panel bg-gradient-to-br ${gradient} ${className}`}
     >
       <div
         ref={ref}
@@ -89,12 +90,36 @@ function SpotlightCard({ children, className = "", onClick }) {
           className="pointer-events-none absolute -inset-px transition-opacity duration-300"
           style={{
             opacity: coords.active ? 1 : 0,
-            background: `radial-gradient(360px circle at ${coords.x}px ${coords.y}px, rgba(244, 197, 106, 0.12), rgba(167, 139, 250, 0.05) 45%, transparent 75%)`
+            background: `radial-gradient(340px circle at ${coords.x}px ${coords.y}px, rgba(255, 92, 168, 0.2), rgba(255, 143, 92, 0.1) 42%, transparent 72%)`
           }}
         />
         <div className="relative z-10 h-full flex flex-col justify-between">{children}</div>
       </div>
     </TiltCard>
+  );
+}
+
+/**
+ * Awwwards-Style Rotating Typographic Seal ("CODE LIKE HER · BUILT TO LEAD · ")
+ */
+function RotatingStamp() {
+  return (
+    <div className="relative w-24 h-24 hidden lg:flex items-center justify-center select-none shrink-0">
+      <svg viewBox="0 0 120 120" className="w-24 h-24 animate-spin-badge">
+        <defs>
+          <path
+            id="stampCircle"
+            d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"
+          />
+        </defs>
+        <text className="fill-[#ffb3d9] text-[10.5px] uppercase tracking-[0.22em] font-semibold">
+          <textPath href="#stampCircle" startOffset="0%">
+            BUILT TO LEAD • CODE LIKE HER •{" "}
+          </textPath>
+        </text>
+      </svg>
+      <Sparkles className="w-5 h-5 text-[#ff8f5c] absolute" />
+    </div>
   );
 }
 
@@ -110,17 +135,21 @@ export default function App() {
   const timelineRef = useRef(null);
 
   const { scrollY, scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 110, damping: 28, restDelta: 0.001 });
+  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 28, restDelta: 0.001 });
   const scrollVelocity = useVelocity(scrollY);
-  const smoothVelocity = useSpring(scrollVelocity, { damping: 45, stiffness: 300 });
-  const marqueeSkew = useTransform(smoothVelocity, [-1800, 1800], [-6, 6]);
+  const smoothVelocity = useSpring(scrollVelocity, { damping: 42, stiffness: 300 });
+  const marqueeSkew = useTransform(smoothVelocity, [-1800, 1800], [-7, 7]);
+
+  // Awwwards Scroll-Scrubbed Opposite Kinetic Typography Ribbons
+  const scrollRibbonLeft = useTransform(scrollYProgress, [0, 1], ["0%", "-28%"]);
+  const scrollRibbonRight = useTransform(scrollYProgress, [0, 1], ["-28%", "0%"]);
 
   const { scrollYProgress: heroProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"]
   });
-  const heroTitleY = useTransform(heroProgress, [0, 1], [0, 90]);
-  const heroCoreScale = useTransform(heroProgress, [0, 1], [1, 1.18]);
+  const heroTitleY = useTransform(heroProgress, [0, 1], [0, 80]);
+  const heroCoreScale = useTransform(heroProgress, [0, 1], [1, 1.15]);
   const heroCoreOpacity = useTransform(heroProgress, [0, 0.9], [1, 0.25]);
 
   const { scrollYProgress: timelineProgress } = useScroll({
@@ -132,13 +161,13 @@ export default function App() {
   useEffect(() => {
     const interval = setInterval(() => {
       setRoleIdx((prev) => (prev + 1) % HERO_SUBROLES.length);
-    }, 2500);
+    }, 2400);
     return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.25,
+      duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true
     });
@@ -175,7 +204,7 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#04040a] text-[#f4f1ea] overflow-x-hidden">
+    <div className="relative min-h-screen bg-[#0d0418] text-[#fff6fb] overflow-x-hidden">
       <IntroPreloader />
       <MagneticCursor />
       <ClickShockwave />
@@ -185,54 +214,54 @@ export default function App() {
         onSelectProject={(p) => setSelectedProject(p)}
       />
 
-      {/* Top Gilded Scroll Filament */}
+      {/* Top Prismatic Scroll Progress Line */}
       <motion.div
         style={{ scaleX }}
-        className="fixed top-0 left-0 right-0 h-[2.5px] origin-left z-50 bg-gradient-to-r from-[#f4c56a] via-[#c4b5fd] to-[#f472b6]"
+        className="fixed top-0 left-0 right-0 h-[3px] origin-left z-50 bg-gradient-to-r from-[#ff4da6] via-[#ff8f5c] via-[#facc15] to-[#c084fc] shadow-[0_0_16px_rgba(255,77,166,0.8)]"
       />
 
       <BackgroundOrbs />
       <CanvasBackdrop />
 
-      {/* Minimalist Exhibition Floating Navbar */}
+      {/* Floating Glass Navbar */}
       <motion.header
         initial={{ y: -32, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.9, delay: 1.15, ease: easeExpo }}
-        className="fixed top-5 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-6xl aether-panel rounded-full px-5 py-2.5 flex items-center justify-between shadow-2xl"
+        transition={{ duration: 0.9, delay: 1.1, ease: easeExpo }}
+        className="fixed top-5 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-6xl velvet-panel rounded-full px-5 py-2.5 flex items-center justify-between shadow-2xl"
       >
         <a href="#top" className="flex items-center gap-2.5 group" data-magnetic>
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#fef3c7] via-[#f4c56a] to-[#b7791f] flex items-center justify-center font-display font-bold text-[#09080f] text-xs shadow-lg group-hover:scale-105 transition-transform">
+          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#ff4da6] via-[#ff8f5c] to-[#c084fc] flex items-center justify-center font-display font-bold text-white text-xs shadow-lg shadow-pink-500/30 group-hover:rotate-12 transition-transform">
             RG
           </div>
           <span className="font-display font-bold text-sm sm:text-base tracking-tight text-white">
-            Rutvi <span className="font-editorial italic font-semibold text-[#f4c56a]">Gautami</span>
+            Rutvi <span className="font-editorial italic font-semibold text-rose-gold">Gautami</span>
           </span>
         </a>
 
-        <nav className="hidden md:flex items-center gap-6 text-xs font-medium tracking-wide text-slate-300">
-          <a href="#roles" className="hover:text-[#f4c56a] transition"><ScrambleText text="Career Tracks" /></a>
-          <a href="#projects" className="hover:text-[#f4c56a] transition"><ScrambleText text="Selected Works" /></a>
-          <a href="#experience" className="hover:text-[#f4c56a] transition"><ScrambleText text="Journey" /></a>
-          <a href="#skills" className="hover:text-[#f4c56a] transition"><ScrambleText text="Craft" /></a>
-          <a href="#contact" className="hover:text-[#f4c56a] transition"><ScrambleText text="Connect" /></a>
+        <nav className="hidden md:flex items-center gap-6 text-xs font-semibold tracking-wide text-pink-100/80">
+          <a href="#roles" className="hover:text-[#ff78bc] transition"><ScrambleText text="Career Tracks" /></a>
+          <a href="#projects" className="hover:text-[#ff78bc] transition"><ScrambleText text="Selected Works" /></a>
+          <a href="#experience" className="hover:text-[#ff78bc] transition"><ScrambleText text="Journey" /></a>
+          <a href="#skills" className="hover:text-[#ff78bc] transition"><ScrambleText text="Craft" /></a>
+          <a href="#contact" className="hover:text-[#ff78bc] transition"><ScrambleText text="Connect" /></a>
         </nav>
 
         <div className="flex items-center gap-2">
           <button
             onClick={() => setPaletteOpen(true)}
             data-magnetic
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-slate-300 hover:border-[#f4c56a]/45 hover:text-[#fce3a6] transition cursor-pointer"
-            title="Quick Navigation (Ctrl+K)"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-pink-400/25 text-xs text-pink-100 hover:border-[#ff5ca8] hover:text-white transition cursor-pointer"
+            title="Quick Jump (Ctrl+K)"
           >
-            <Search className="w-3.5 h-3.5 text-[#f4c56a]" />
+            <Search className="w-3.5 h-3.5 text-[#ff5ca8]" />
             <span>Quick Jump</span>
           </button>
           <MagneticButton
             href={PROFILE.github}
             target="_blank"
             rel="noreferrer"
-            className="p-2 rounded-full bg-white/5 border border-white/10 text-slate-300 hover:text-[#f4c56a] hover:border-[#f4c56a]/40 transition"
+            className="p-2 rounded-full bg-white/5 border border-pink-400/20 text-pink-100 hover:text-white hover:border-[#ff5ca8] transition"
           >
             <Github className="w-4 h-4" />
           </MagneticButton>
@@ -240,47 +269,43 @@ export default function App() {
             href={PROFILE.linkedin}
             target="_blank"
             rel="noreferrer"
-            className="p-2 rounded-full bg-white/5 border border-white/10 text-slate-300 hover:text-[#f4c56a] hover:border-[#f4c56a]/40 transition"
+            className="p-2 rounded-full bg-white/5 border border-pink-400/20 text-pink-100 hover:text-white hover:border-[#ff5ca8] transition"
           >
             <Linkedin className="w-4 h-4" />
           </MagneticButton>
           <MagneticButton
             href="#contact"
-            className="px-4 py-2 rounded-full bg-gradient-to-r from-[#f4c56a] to-[#df9f34] text-[#09080f] font-bold text-xs shadow-lg shadow-amber-500/15"
+            className="px-4 py-2 rounded-full bg-gradient-to-r from-[#ff4da6] via-[#ff7b5c] to-[#c084fc] text-white font-bold text-xs shadow-lg shadow-pink-500/25"
           >
-            Connect
+            Let's Talk
           </MagneticButton>
         </div>
       </motion.header>
 
-      <main id="top" className="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 pt-28 pb-24 space-y-28">
-        {/* MONUMENTAL EXHIBITION HERO (Techfest-Inspired Spatial Stage) */}
+      <main id="top" className="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 pt-28 pb-24 space-y-24">
+        {/* HERO SECTION */}
         <section
           ref={heroRef}
-          className="relative min-h-[82vh] flex flex-col justify-center items-center text-center pt-6 pb-8"
+          className="relative min-h-[82vh] flex flex-col justify-center items-center text-center pt-4 pb-6"
         >
-          {/* Floating 3D Astrolabe Core Centered behind / around Headline */}
           <motion.div
             style={{ scale: heroCoreScale, opacity: heroCoreOpacity }}
             initial={{ opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 0.9, scale: 1 }}
-            transition={{ duration: 1.4, delay: 1.05, ease: easeExpo }}
-            className="relative mb-2 animate-float-slow"
+            animate={{ opacity: 0.95, scale: 1 }}
+            transition={{ duration: 1.25, delay: 1.0, ease: easeExpo }}
+            className="relative mb-1 animate-float-slow"
           >
-            <div className="relative flex items-center justify-center">
-              <div className="absolute w-[310px] h-[310px] rounded-full border border-[#f4c56a]/15 animate-orbit-slow pointer-events-none" />
-              <Hero3DCore />
-            </div>
+            <Hero3DCore />
           </motion.div>
 
-          <motion.div style={{ y: heroTitleY }} className="max-w-4xl mx-auto space-y-6 -mt-6">
+          <motion.div style={{ y: heroTitleY }} className="max-w-4xl mx-auto space-y-6 -mt-4">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 1.15, ease: easeExpo }}
-              className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full aether-panel border border-[#f4c56a]/30 text-xs tracking-widest uppercase text-[#fce3a6]"
+              transition={{ duration: 0.7, delay: 1.12, ease: easeExpo }}
+              className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full velvet-panel border border-[#ff5ca8]/40 text-xs font-semibold tracking-wider uppercase text-pink-100"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#f4c56a] animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-[#ff4da6] animate-pulse" />
               <AnimatePresence mode="wait">
                 <motion.span
                   key={roleIdx}
@@ -289,77 +314,78 @@ export default function App() {
                   exit={{ y: -8, opacity: 0 }}
                   transition={{ duration: 0.35 }}
                 >
-                  Open to {HERO_SUBROLES[roleIdx]}
+                  Built by Her · {HERO_SUBROLES[roleIdx]}
                 </motion.span>
               </AnimatePresence>
             </motion.div>
 
             <h1 className="text-4xl sm:text-6xl lg:text-7xl font-display font-bold leading-[1.03] tracking-tight text-white">
-              <MaskedReveal delay={1.2}>Crafting </MaskedReveal>
-              <MaskedReveal delay={1.28}>
-                <span className="font-editorial italic font-semibold text-gradient pr-1">
-                  Intelligent
+              <MaskedReveal delay={1.18}>Engineering </MaskedReveal>
+              <MaskedReveal delay={1.25}>
+                <span className="font-editorial italic font-bold text-gradient pr-1">
+                  Fearless
                 </span>{" "}
               </MaskedReveal>
-              <MaskedReveal delay={1.34}>Software, </MaskedReveal>
+              <MaskedReveal delay={1.32}>Software, </MaskedReveal>
               <br className="hidden sm:block" />
-              <MaskedReveal delay={1.4}>ML Pipelines &amp; Web Architecture.</MaskedReveal>
+              <MaskedReveal delay={1.38}>ML Models &amp; Bold Web Craft.</MaskedReveal>
             </h1>
 
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, delay: 1.48, ease: easeExpo }}
-              className="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto"
+              transition={{ duration: 0.9, delay: 1.46, ease: easeExpo }}
+              className="text-pink-100/85 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto"
             >
-              I'm <strong className="text-white">Rutvi Gautami</strong> — Computer Science undergraduate at
-              Darshan University (<span className="text-[#f4c56a] font-semibold">8.64 CGPA</span>) and Teaching Assistant for T-SQL &amp; Data Structures. Ready for{" "}
-              <span className="text-white font-medium">Software Engineering</span>,{" "}
-              <span className="text-white font-medium">Full-Stack</span>,{" "}
-              <span className="text-white font-medium">Machine Learning</span> &amp;{" "}
-              <span className="text-white font-medium">Data Analyst</span> internships.
+              I'm <strong className="text-white">Rutvi Gautami</strong> — CSE undergraduate at
+              Darshan University (<span className="text-[#ff78bc] font-bold">8.64 CGPA</span>) and Teaching Assistant for T-SQL &amp; Data Structures. Ready to lead across{" "}
+              <span className="text-[#ff9c70] font-semibold">Software Engineering</span>,{" "}
+              <span className="text-[#e879f9] font-semibold">Machine Learning</span>,{" "}
+              <span className="text-[#5eead4] font-semibold">Data Analytics</span> &amp;{" "}
+              <span className="text-white font-semibold">Full-Stack</span> teams.
             </motion.p>
 
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 1.56, ease: easeExpo }}
-              className="flex flex-wrap items-center justify-center gap-3 pt-2"
+              transition={{ duration: 0.8, delay: 1.54, ease: easeExpo }}
+              className="flex flex-wrap items-center justify-center gap-4 pt-2"
             >
+              <RotatingStamp />
+
               <MagneticButton
                 href="#roles"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#f4c56a] via-[#eab354] to-[#d99b38] text-[#09080f] font-bold text-sm shadow-xl shadow-amber-500/15"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-[#ff4da6] via-[#ff7b5c] to-[#c084fc] text-white font-bold text-sm shadow-xl shadow-pink-500/25"
               >
                 Explore Career Tracks <ArrowUpRight className="w-4 h-4" />
               </MagneticButton>
               <MagneticButton
                 href="#projects"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full aether-panel hover:border-[#f4c56a]/45 text-white font-semibold text-sm transition"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full velvet-panel border border-pink-400/35 hover:border-[#ff5ca8] text-white font-semibold text-sm transition"
               >
-                Selected Works <ArrowRight className="w-4 h-4 text-[#f4c56a]" />
+                Selected Works <ArrowRight className="w-4 h-4 text-[#ff78bc]" />
               </MagneticButton>
               <MagneticButton
                 href={PROFILE.techfestDrive}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full aether-panel hover:border-[#c4b5fd]/50 text-white font-semibold text-sm transition"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full velvet-panel border border-purple-400/35 hover:border-[#ff8f5c] text-white font-semibold text-sm transition"
               >
-                <Sparkles className="w-4 h-4 text-[#f4c56a]" /> TechFest Showcase
+                <Sparkles className="w-4 h-4 text-[#ff8f5c]" /> TechFest Creations
               </MagneticButton>
             </motion.div>
 
-            {/* Quick Coding Profile Links */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 1.7, duration: 0.7 }}
-              className="flex flex-wrap items-center justify-center gap-2 pt-2 text-xs text-slate-400"
+              transition={{ delay: 1.68, duration: 0.7 }}
+              className="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs text-pink-200/80"
             >
               <a
                 href={PROFILE.leetcode}
                 target="_blank"
                 rel="noreferrer"
-                className="px-3 py-1 rounded-full bg-white/5 border border-white/10 hover:border-[#f4c56a]/40 hover:text-[#fce3a6] transition"
+                className="px-3.5 py-1 rounded-full bg-white/5 border border-pink-400/25 hover:border-[#ff5ca8] hover:text-white transition"
               >
                 LeetCode ↗
               </a>
@@ -367,7 +393,7 @@ export default function App() {
                 href={PROFILE.codeforces}
                 target="_blank"
                 rel="noreferrer"
-                className="px-3 py-1 rounded-full bg-white/5 border border-white/10 hover:border-[#f4c56a]/40 hover:text-[#fce3a6] transition"
+                className="px-3.5 py-1 rounded-full bg-white/5 border border-purple-400/25 hover:border-[#c084fc] hover:text-white transition"
               >
                 Codeforces ↗
               </a>
@@ -375,7 +401,7 @@ export default function App() {
                 href={PROFILE.hackerrank}
                 target="_blank"
                 rel="noreferrer"
-                className="px-3 py-1 rounded-full bg-white/5 border border-white/10 hover:border-[#f4c56a]/40 hover:text-[#fce3a6] transition"
+                className="px-3.5 py-1 rounded-full bg-white/5 border border-amber-400/30 hover:border-[#ff8f5c] hover:text-white transition"
               >
                 HackerRank #1 Winner ↗
               </a>
@@ -383,82 +409,99 @@ export default function App() {
           </motion.div>
 
           <motion.a
-            href="#metrics"
+            href="#kinetic-statement"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 0.75, y: [0, 6, 0] }}
+            animate={{ opacity: 0.85, y: [0, 6, 0] }}
             transition={{ opacity: { delay: 1.8 }, y: { duration: 2.2, repeat: Infinity } }}
-            className="mt-10 inline-flex flex-col items-center gap-1.5 text-[11px] uppercase tracking-[0.28em] text-slate-400 hover:text-[#f4c56a] transition"
+            className="mt-8 inline-flex flex-col items-center gap-1.5 text-[11px] uppercase tracking-[0.28em] text-pink-200/70 hover:text-[#ff78bc] transition"
           >
-            <span>Scroll to Explore</span>
+            <span>Scroll to Experience</span>
             <ArrowDown className="w-3.5 h-3.5" />
           </motion.a>
         </section>
 
-        {/* MARQUEE + METRICS CHAPTER */}
-        <section id="metrics" className="space-y-12">
+        {/* AWWWARDS SCROLL-SCRUBBED KINETIC STATEMENT BAND */}
+        <section id="kinetic-statement" className="-mx-4 sm:-mx-6 overflow-hidden py-4 space-y-2 select-none">
+          <motion.div
+            style={{ x: scrollRibbonLeft }}
+            className="whitespace-nowrap font-display font-extrabold text-4xl sm:text-6xl uppercase tracking-tight stroke-text-faint"
+          >
+            SOFTWARE ENGINEER · WOMEN LEAD IN TECH · ML &amp; AI ARCHITECT · DATA ANALYST · CODE LIKE HER · SOFTWARE ENGINEER · WOMEN LEAD IN TECH ·
+          </motion.div>
+          <motion.div
+            style={{ x: scrollRibbonRight }}
+            className="whitespace-nowrap font-editorial italic font-bold text-4xl sm:text-6xl tracking-wide text-gradient opacity-80"
+          >
+            Full-Stack Craft · Teaching Assistant · 91.34% SVM Accuracy · SIH 2026 · ASP.NET Core &amp; React · FastAPI &amp; SQL ·
+          </motion.div>
+        </section>
+
+        {/* MARQUEE + IMPACT COUNTERS */}
+        <section className="space-y-12">
           <motion.div style={{ skewX: marqueeSkew }} className="space-y-3">
-            <div className="text-center text-xs uppercase tracking-[0.3em] text-[#f4c56a]/75 font-medium">
-              <ScrambleText text="Engineering & Analytical Ecosystem" triggerOnMount />
+            <div className="text-center text-xs uppercase tracking-[0.3em] text-[#ff8f5c] font-semibold">
+              <ScrambleText text="Production Stack & Creative Toolkit" triggerOnMount />
             </div>
             <TechMarquee />
           </motion.div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              { label: "B.Tech CSE CGPA", target: 8.64, decimals: 2, suffix: " / 10", accent: "text-gold" },
-              { label: "Teaching Assistant", target: 12, decimals: 0, suffix: " Months", accent: "text-[#e9d5ff]" },
-              { label: "SVM Model Accuracy", target: 91.34, decimals: 2, suffix: "%", accent: "text-gold" },
-              { label: "Major Builds", target: 6, decimals: 0, suffix: "+ Apps", accent: "text-white" }
+              { label: "B.Tech CSE CGPA", target: 8.64, decimals: 2, suffix: " / 10", accent: "text-rose-gold" },
+              { label: "Teaching Assistant", target: 12, decimals: 0, suffix: " Months", accent: "text-[#e879f9]" },
+              { label: "SVM Model Accuracy", target: 91.34, decimals: 2, suffix: "%", accent: "text-[#5eead4]" },
+              { label: "Major Systems Built", target: 6, decimals: 0, suffix: "+ Apps", accent: "text-[#ff9c70]" }
             ].map((st, idx) => (
               <motion.div
                 key={st.label}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 24, scale: 0.96 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                whileHover={{ y: -5, scale: 1.03 }}
                 viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.65, delay: idx * 0.08, ease: easeExpo }}
-                className="aether-panel aether-card-glow rounded-2xl p-6 text-center"
+                transition={{ duration: 0.6, delay: idx * 0.08, ease: easeExpo }}
+                className="prism-border velvet-panel rounded-3xl p-6 text-center shadow-xl"
               >
                 <div className={`text-3xl sm:text-4xl font-display font-bold ${st.accent}`}>
                   <CountUp target={st.target} decimals={st.decimals} suffix={st.suffix} />
                 </div>
-                <div className="text-xs text-slate-400 mt-1.5 tracking-wide">{st.label}</div>
+                <div className="text-xs text-pink-100/75 mt-1.5 font-medium">{st.label}</div>
               </motion.div>
             ))}
           </div>
         </section>
 
-        {/* ROLES I CAN STEP INTO (SWE, ML, DATA ANALYST, FULL-STACK, BACKEND) */}
+        {/* INTERACTIVE MULTI-ROLE SECTION */}
         <section id="roles" className="space-y-8">
           <div className="space-y-2">
-            <span className="text-xs uppercase tracking-[0.28em] text-[#f4c56a] flex items-center gap-2 font-medium">
-              <Compass className="w-4 h-4" /> Career Tracks
+            <span className="text-xs uppercase tracking-[0.28em] text-[#ff78bc] flex items-center gap-2 font-bold">
+              <Compass className="w-4 h-4" /> Confident Versatility
             </span>
             <h2 className="text-3xl sm:text-5xl font-display font-bold text-white">
-              <MaskedReveal>Roles Aligned With </MaskedReveal>
+              <MaskedReveal>Roles I Step Into </MaskedReveal>
               <MaskedReveal delay={0.08}>
-                <span className="font-editorial italic font-semibold text-gradient">My Skillset</span>
+                <span className="font-editorial italic font-bold text-gradient">With Authority</span>
               </MaskedReveal>
             </h2>
-            <p className="text-sm sm:text-base text-slate-400 max-w-2xl">
-              My experience spans backend architecture, machine learning inference, SQL analytics, and motion-rich React interfaces. Switch between roles to see exact proof points.
+            <p className="text-sm sm:text-base text-pink-100/75 max-w-2xl">
+              My skills span algorithms, full-stack web architecture, ML modeling, and SQL data analysis. Choose any role below to inspect my real proof points.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2 aether-panel p-2 rounded-full w-fit max-w-full">
+          <div className="flex flex-wrap gap-2 velvet-panel p-2 rounded-full w-fit max-w-full">
             {TARGET_ROLES.map((role) => {
               const selected = role.id === activeRoleId;
               return (
                 <button
                   key={role.id}
                   onClick={() => setActiveRoleId(role.id)}
-                  className={`relative px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer ${
-                    selected ? "text-[#09080f]" : "text-slate-300 hover:text-white"
+                  className={`relative px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer ${
+                    selected ? "text-[#140520]" : "text-pink-100/85 hover:text-white"
                   }`}
                 >
                   {selected && (
                     <motion.span
                       layoutId="activeRolePill"
-                      transition={{ type: "spring", stiffness: 340, damping: 28 }}
+                      transition={{ type: "spring", stiffness: 360, damping: 26 }}
                       className={`absolute inset-0 rounded-full bg-gradient-to-r ${role.accent} shadow-lg`}
                     />
                   )}
@@ -471,20 +514,20 @@ export default function App() {
           <AnimatePresence mode="wait">
             <motion.div
               key={activeRole.id}
-              initial={{ opacity: 0, y: 18, scale: 0.99 }}
+              initial={{ opacity: 0, y: 20, scale: 0.985 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -12, scale: 0.99 }}
-              transition={{ duration: 0.38, ease: easeExpo }}
-              className={`celestial-border aether-panel rounded-3xl p-7 sm:p-10 grid lg:grid-cols-12 gap-8 items-start`}
+              exit={{ opacity: 0, y: -14, scale: 0.985 }}
+              transition={{ duration: 0.4, ease: easeExpo }}
+              className="prism-border velvet-panel rounded-3xl p-7 sm:p-10 grid lg:grid-cols-12 gap-8 items-start shadow-2xl"
             >
               <div className="lg:col-span-7 space-y-5">
-                <div className="text-xs uppercase tracking-[0.24em] text-[#f4c56a] font-medium">
+                <div className="inline-block text-xs uppercase tracking-[0.24em] px-3 py-1 rounded-full bg-[#ff4da6]/15 text-[#ffb3d9] border border-[#ff4da6]/30 font-semibold">
                   {activeRole.code}
                 </div>
                 <h3 className="text-2xl sm:text-3xl font-display font-bold text-white leading-snug">
                   {activeRole.headline}
                 </h3>
-                <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
+                <p className="text-pink-50/85 text-sm sm:text-base leading-relaxed">
                   {activeRole.pitch}
                 </p>
 
@@ -492,7 +535,7 @@ export default function App() {
                   {activeRole.tools.map((tool) => (
                     <span
                       key={tool}
-                      className="text-xs px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-slate-200"
+                      className="text-xs font-medium px-3.5 py-1.5 rounded-full bg-white/5 border border-pink-300/20 text-pink-100"
                     >
                       {tool}
                     </span>
@@ -502,27 +545,27 @@ export default function App() {
                 <div className="pt-2">
                   <button
                     onClick={() => jumpToMatchingProjects(activeRole.matchingCategory)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-[#f4c56a]/40 text-[#fce3a6] text-xs font-semibold transition cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#ff4da6]/20 to-[#a855f7]/20 hover:from-[#ff4da6]/35 hover:to-[#a855f7]/35 border border-[#ff5ca8]/45 text-white text-xs font-bold transition cursor-pointer"
                   >
-                    Filter Matching {activeRole.matchingCategory} Builds <ArrowRight className="w-3.5 h-3.5" />
+                    Inspect {activeRole.matchingCategory} Work <ArrowRight className="w-3.5 h-3.5 text-[#ff8f5c]" />
                   </button>
                 </div>
               </div>
 
-              <div className="lg:col-span-5 rounded-2xl bg-black/40 border border-white/10 p-6 space-y-4">
-                <div className="text-xs uppercase tracking-[0.22em] text-slate-400 font-medium">
-                  Verified Proof Points
+              <div className="lg:col-span-5 rounded-2xl bg-[#160828]/80 border border-pink-400/20 p-6 space-y-4">
+                <div className="text-xs uppercase tracking-[0.22em] text-[#ff8f5c] font-bold">
+                  Verified Proof &amp; Metrics
                 </div>
                 <ul className="space-y-3.5">
                   {activeRole.proofPoints.map((pt, i) => (
                     <motion.li
                       key={pt}
-                      initial={{ opacity: 0, x: 10 }}
+                      initial={{ opacity: 0, x: 12 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: i * 0.08 }}
-                      className="flex items-start gap-3 text-sm text-slate-200 leading-relaxed"
+                      className="flex items-start gap-3 text-sm text-pink-50/90 leading-relaxed"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-[#f4c56a] shrink-0 mt-1" />
+                      <CheckCircle2 className="w-4 h-4 text-[#ff5ca8] shrink-0 mt-1" />
                       <span>{pt}</span>
                     </motion.li>
                   ))}
@@ -536,36 +579,36 @@ export default function App() {
         <section id="projects" className="space-y-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1.5">
-              <span className="text-xs uppercase tracking-[0.28em] text-[#f4c56a] font-medium">
-                Exhibition Showcase
+              <span className="text-xs uppercase tracking-[0.28em] text-[#ff78bc] font-bold">
+                Curated Portfolio
               </span>
               <h2 className="text-3xl sm:text-5xl font-display font-bold text-white">
                 <MaskedReveal>Selected </MaskedReveal>
                 <MaskedReveal delay={0.08}>
-                  <span className="font-editorial italic font-semibold text-gradient">Works</span>
+                  <span className="font-editorial italic font-bold text-gradient">Creations</span>
                 </MaskedReveal>
               </h2>
-              <p className="text-sm text-slate-400">
-                Select any project card to explore architecture diagrams, benchmarks, and repositories.
+              <p className="text-sm text-pink-100/70">
+                Hover and click any card to explore architecture flows, ML benchmarks, and live demos.
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-1.5 aether-panel p-1.5 rounded-full">
+            <div className="flex flex-wrap gap-1.5 velvet-panel p-1.5 rounded-full">
               {categories.map((cat) => {
                 const active = filter === cat;
                 return (
                   <button
                     key={cat}
                     onClick={() => setFilter(cat)}
-                    className={`relative px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
-                      active ? "text-[#09080f]" : "text-slate-300 hover:text-white"
+                    className={`relative px-4 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+                      active ? "text-[#140520]" : "text-pink-100 hover:text-white"
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="activeFilterPill"
                         transition={{ type: "spring", stiffness: 360, damping: 28 }}
-                        className="absolute inset-0 rounded-full bg-gradient-to-r from-[#f4c56a] to-[#e0a642] shadow-lg"
+                        className="absolute inset-0 rounded-full bg-gradient-to-r from-[#ff4da6] to-[#ff8f5c] shadow-lg"
                       />
                     )}
                     <span className="relative z-10">{cat}</span>
@@ -581,40 +624,42 @@ export default function App() {
                 <motion.div
                   layout
                   key={proj.id}
-                  initial={{ opacity: 0, scale: 0.94, y: 20 }}
+                  initial={{ opacity: 0, scale: 0.92, y: 24 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.92, y: -15 }}
+                  exit={{ opacity: 0, scale: 0.9, y: -15 }}
                   transition={{ duration: 0.45, ease: easeExpo }}
                 >
                   <SpotlightCard
                     onClick={() => setSelectedProject(proj)}
-                    className="h-full rounded-3xl p-6 cursor-pointer"
+                    dataCursor="Inspect ✦"
+                    gradient={proj.gradient}
+                    className={`h-full rounded-3xl p-6 cursor-pointer border border-pink-300/20 ${proj.borderAccent} transition shadow-xl`}
                   >
                     <div className="space-y-3.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-medium px-3 py-1 rounded-full bg-[#f4c56a]/12 text-[#fce3a6] border border-[#f4c56a]/25">
+                        <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#1a082f]/80 text-[#ffb3d9] border border-[#ff5ca8]/35">
                           {proj.badge}
                         </span>
-                        <ArrowUpRight className="w-4 h-4 text-slate-400" />
+                        <ArrowUpRight className="w-4 h-4 text-pink-200/75" />
                       </div>
                       <div>
                         <h3 className="text-lg font-display font-bold text-white leading-snug">{proj.title}</h3>
-                        <p className="text-xs text-slate-400 mt-0.5">{proj.subtitle}</p>
+                        <p className="text-xs text-pink-200/75 mt-0.5">{proj.subtitle}</p>
                       </div>
-                      <p className="text-sm text-slate-300 leading-relaxed">{proj.summary}</p>
+                      <p className="text-sm text-pink-50/85 leading-relaxed">{proj.summary}</p>
                     </div>
 
-                    <div className="flex flex-wrap gap-1.5 mt-5 pt-4 border-t border-white/10">
+                    <div className="flex flex-wrap gap-1.5 mt-5 pt-4 border-t border-pink-300/15">
                       {proj.stack.slice(0, 4).map((t) => (
                         <span
                           key={t}
-                          className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/5 text-slate-300"
+                          className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-pink-100"
                         >
                           {t}
                         </span>
                       ))}
                       {proj.stack.length > 4 && (
-                        <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#f4c56a]/10 text-[#fce3a6]">
+                        <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#ff4da6]/15 text-[#ffb3d9]">
                           +{proj.stack.length - 4} more
                         </span>
                       )}
@@ -626,24 +671,24 @@ export default function App() {
           </motion.div>
         </section>
 
-        {/* CHRONICLE: EXPERIENCE & EDUCATION */}
+        {/* JOURNEY & ACADEMIC CHRONICLE */}
         <section id="experience" ref={timelineRef} className="grid lg:grid-cols-2 gap-12">
           <div className="space-y-6">
-            <div className="flex items-center gap-2 text-[#f4c56a] text-xs uppercase tracking-[0.26em] font-medium">
+            <div className="flex items-center gap-2 text-[#ff78bc] text-xs uppercase tracking-[0.26em] font-bold">
               <Briefcase className="w-4 h-4" /> Experience &amp; Leadership
             </div>
             <h2 className="text-3xl sm:text-4xl font-display font-bold text-white">
-              <MaskedReveal>Mentorship &amp; </MaskedReveal>
+              <MaskedReveal>Teaching &amp; </MaskedReveal>
               <MaskedReveal delay={0.08}>
-                <span className="font-editorial italic font-semibold text-gold">Campus Impact</span>
+                <span className="font-editorial italic font-bold text-rose-gold">Voice in Tech</span>
               </MaskedReveal>
             </h2>
 
             <div className="relative pl-6 space-y-5">
-              <div className="absolute left-2 top-2 bottom-2 w-[1.5px] bg-white/10" />
+              <div className="absolute left-2 top-2 bottom-2 w-[2px] bg-pink-300/15" />
               <motion.div
                 style={{ scaleY: timelineHeight }}
-                className="absolute left-2 top-2 bottom-2 w-[1.5px] origin-top bg-gradient-to-b from-[#f4c56a] via-[#c4b5fd] to-[#f472b6]"
+                className="absolute left-2 top-2 bottom-2 w-[2px] origin-top bg-gradient-to-b from-[#ff4da6] via-[#ff8f5c] to-[#c084fc] shadow-[0_0_12px_rgba(255,77,166,0.75)]"
               />
 
               {EXPERIENCE.map((item, idx) => (
@@ -651,21 +696,22 @@ export default function App() {
                   key={item.role}
                   initial={{ opacity: 0, x: -20 }}
                   whileInView={{ opacity: 1, x: 0 }}
+                  whileHover={{ x: 4 }}
                   viewport={{ once: true, amount: 0.3 }}
                   transition={{ duration: 0.65, delay: idx * 0.1, ease: easeExpo }}
-                  className="relative aether-panel aether-card-glow rounded-2xl p-5 space-y-2"
+                  className="relative velvet-panel rounded-2xl p-5 space-y-2 border border-pink-300/20 hover:border-[#ff5ca8]/55 transition"
                 >
-                  <span className="absolute -left-[21px] top-6 w-2.5 h-2.5 rounded-full bg-[#f4c56a] ring-4 ring-[#04040a]" />
+                  <span className="absolute -left-[22px] top-6 w-3 h-3 rounded-full bg-[#ff4da6] ring-4 ring-[#0d0418]" />
                   <div className="flex justify-between items-start gap-2 flex-wrap">
                     <div>
                       <h3 className="font-display font-bold text-white text-base">{item.role}</h3>
-                      <p className="text-xs text-[#fce3a6]">{item.org}</p>
+                      <p className="text-xs text-[#ffb3d9] font-medium">{item.org}</p>
                     </div>
-                    <span className="text-xs px-3 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10">
+                    <span className="text-xs px-3 py-0.5 rounded-full bg-white/5 text-pink-100 border border-pink-300/20">
                       {item.duration}
                     </span>
                   </div>
-                  <p className="text-sm text-slate-300 leading-relaxed">{item.points[0]}</p>
+                  <p className="text-sm text-pink-50/85 leading-relaxed">{item.points[0]}</p>
                 </motion.div>
               ))}
             </div>
@@ -678,49 +724,49 @@ export default function App() {
             transition={{ duration: 0.8, ease: easeExpo }}
             className="space-y-5"
           >
-            <div className="flex items-center gap-2 text-[#c4b5fd] text-xs uppercase tracking-[0.26em] font-medium">
+            <div className="flex items-center gap-2 text-[#e879f9] text-xs uppercase tracking-[0.26em] font-bold">
               <GraduationCap className="w-4 h-4" /> Academic Chronicle
             </div>
             <h2 className="text-3xl sm:text-4xl font-display font-bold text-white">
               <MaskedReveal>Education &amp; </MaskedReveal>
               <MaskedReveal delay={0.08}>
-                <span className="font-editorial italic font-semibold text-gradient">Distinctions</span>
+                <span className="font-editorial italic font-bold text-gradient">Wins</span>
               </MaskedReveal>
             </h2>
             <div className="space-y-3.5">
-              <div className="aether-panel aether-card-glow rounded-2xl p-5 flex justify-between items-center gap-4">
+              <div className="velvet-panel rounded-2xl p-5 flex justify-between items-center gap-4 border border-pink-300/20 hover:border-[#5eead4]/55 transition">
                 <div>
                   <h3 className="font-display font-bold text-white">Darshan University</h3>
-                  <p className="text-xs text-slate-400">B.Tech in Computer Science &amp; Engineering (2024 – 2028)</p>
+                  <p className="text-xs text-pink-200/75">B.Tech in Computer Science &amp; Engineering (2024 – 2028)</p>
                 </div>
-                <span className="text-xs font-semibold px-3.5 py-1 rounded-full bg-[#f4c56a]/15 text-[#fce3a6] border border-[#f4c56a]/30 whitespace-nowrap">
+                <span className="text-xs font-bold px-3.5 py-1 rounded-full bg-[#5eead4]/15 text-[#99f6e4] border border-[#5eead4]/35 whitespace-nowrap">
                   8.64 CGPA
                 </span>
               </div>
-              <div className="aether-panel rounded-2xl p-4 flex justify-between items-center gap-4">
+              <div className="velvet-panel rounded-2xl p-4 flex justify-between items-center gap-4 border border-pink-300/15">
                 <div>
                   <h3 className="font-semibold text-white text-sm">Gangotri International School, Gondal</h3>
-                  <p className="text-xs text-slate-400">Class 12 CBSE (Science — PCM)</p>
+                  <p className="text-xs text-pink-200/70">Class 12 CBSE (Science — PCM)</p>
                 </div>
-                <span className="text-xs font-medium px-3 py-1 rounded-full bg-white/5 text-slate-200 border border-white/10">
+                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-white/5 text-pink-100 border border-pink-300/20">
                   76%
                 </span>
               </div>
-              <div className="aether-panel rounded-2xl p-4 flex justify-between items-center gap-4">
+              <div className="velvet-panel rounded-2xl p-4 flex justify-between items-center gap-4 border border-pink-300/15">
                 <div>
                   <h3 className="font-semibold text-white text-sm">Auro English School, Gondal</h3>
-                  <p className="text-xs text-slate-400">Class 10 CBSE</p>
+                  <p className="text-xs text-pink-200/70">Class 10 CBSE</p>
                 </div>
-                <span className="text-xs font-medium px-3 py-1 rounded-full bg-white/5 text-slate-200 border border-white/10">
+                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-white/5 text-pink-100 border border-pink-300/20">
                   86%
                 </span>
               </div>
 
-              <div className="celestial-border aether-panel rounded-2xl p-5 space-y-2">
-                <div className="flex items-center gap-2 text-[#f4c56a] font-bold text-sm">
-                  <Trophy className="w-4 h-4" /> Competitive Programming &amp; Hackathons
+              <div className="prism-border velvet-panel rounded-2xl p-5 space-y-2">
+                <div className="flex items-center gap-2 text-[#ff8f5c] font-bold text-sm">
+                  <Trophy className="w-4 h-4" /> Competitive Coding &amp; Hackathons
                 </div>
-                <p className="text-sm text-slate-300 leading-relaxed">
+                <p className="text-sm text-pink-50/90 leading-relaxed">
                   <strong>1st Position</strong> in a competitive HackerRank coding contest • Smart India Hackathon (SIH) 2026 • CodeVita &amp; Logic Nova participant.
                 </p>
               </div>
@@ -731,13 +777,13 @@ export default function App() {
         {/* TECHNICAL CRAFT */}
         <section id="skills" className="space-y-6">
           <div className="space-y-1">
-            <span className="text-xs uppercase tracking-[0.28em] text-[#f4c56a] flex items-center gap-2 font-medium">
-              <Code2 className="w-4 h-4" /> Technical Craft
+            <span className="text-xs uppercase tracking-[0.28em] text-[#ff78bc] flex items-center gap-2 font-bold">
+              <Code2 className="w-4 h-4" /> Technical Arsenal
             </span>
             <h2 className="text-3xl sm:text-4xl font-display font-bold text-white">
               <MaskedReveal>Stack &amp; </MaskedReveal>
               <MaskedReveal delay={0.08}>
-                <span className="font-editorial italic font-semibold text-gradient">Foundations</span>
+                <span className="font-editorial italic font-bold text-gradient">Foundations</span>
               </MaskedReveal>
             </h2>
           </div>
@@ -749,18 +795,18 @@ export default function App() {
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.65, delay: idx * 0.08, ease: easeExpo }}
-                className="aether-panel aether-card-glow rounded-3xl p-6 space-y-3.5"
+                transition={{ duration: 0.6, delay: idx * 0.08, ease: easeExpo }}
+                className="velvet-panel rounded-3xl p-6 space-y-3.5 border border-pink-300/20 hover:border-[#ff5ca8]/50 transition"
               >
-                <h3 className="text-xs uppercase tracking-[0.22em] font-semibold text-[#f4c56a]">
+                <h3 className="text-xs uppercase tracking-[0.22em] font-bold text-[#ff8f5c]">
                   {group.group}
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {group.items.map((skill) => (
                     <motion.span
                       key={skill}
-                      whileHover={{ y: -2, scale: 1.04 }}
-                      className="text-xs px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-slate-200 hover:border-[#f4c56a]/45 transition"
+                      whileHover={{ y: -3, scale: 1.06 }}
+                      className="text-xs font-medium px-3.5 py-1.5 rounded-full bg-white/5 border border-pink-300/20 text-pink-50 hover:border-[#ff5ca8] hover:bg-[#ff4da6]/15 transition cursor-default"
                     >
                       {skill}
                     </motion.span>
@@ -771,52 +817,52 @@ export default function App() {
           </div>
         </section>
 
-        {/* FINAL EXHIBITION CONTACT STAGE */}
+        {/* CONTACT STAGE */}
         <section id="contact">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.8, ease: easeExpo }}
-            className="celestial-border aether-panel rounded-3xl p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-8"
+            className="prism-border velvet-panel rounded-3xl p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 shadow-2xl"
           >
             <div className="space-y-3 max-w-xl">
-              <span className="text-xs uppercase tracking-[0.28em] text-[#f4c56a] font-medium">
+              <span className="text-xs uppercase tracking-[0.28em] text-[#ffb3d9] font-bold">
                 Start a Conversation
               </span>
               <h2 className="text-3xl sm:text-4xl font-display font-bold text-white leading-tight">
-                Available for{" "}
-                <span className="font-editorial italic font-semibold text-gradient">
+                Ready for{" "}
+                <span className="font-editorial italic font-bold text-gradient">
                   Software, Full-Stack, ML &amp; Data
                 </span>{" "}
-                Internships
+                Teams That Ship
               </h2>
-              <p className="text-sm text-slate-300 flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[#f4c56a]" /> {PROFILE.location} • {PROFILE.phone}
+              <p className="text-sm text-pink-100/80 flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-[#ff5ca8]" /> {PROFILE.location} • {PROFILE.phone}
               </p>
             </div>
 
             <div className="flex flex-wrap gap-3">
               <MagneticButton
                 onClick={copyEmail}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-gradient-to-r from-[#f4c56a] to-[#df9f34] text-[#09080f] font-bold text-sm cursor-pointer shadow-lg shadow-amber-500/15"
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-gradient-to-r from-[#ff4da6] via-[#ff7b5c] to-[#c084fc] text-white font-bold text-sm cursor-pointer shadow-xl shadow-pink-500/25"
               >
                 {copiedEmail ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 {copiedEmail ? "Email Copied!" : PROFILE.email}
               </MagneticButton>
               <MagneticButton
                 href={`mailto:${PROFILE.email}`}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full aether-panel border border-white/15 text-white font-semibold text-sm hover:border-[#f4c56a]/50 transition"
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full velvet-panel border border-pink-300/30 text-white font-semibold text-sm hover:border-[#ff5ca8] transition"
               >
-                <Mail className="w-4 h-4 text-[#f4c56a]" /> Send Mail
+                <Mail className="w-4 h-4 text-[#ff8f5c]" /> Send Mail
               </MagneticButton>
               <MagneticButton
                 href={PROFILE.linkedin}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full aether-panel border border-white/15 text-white font-semibold text-sm hover:border-[#f4c56a]/50 transition"
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full velvet-panel border border-pink-300/30 text-white font-semibold text-sm hover:border-[#ff5ca8] transition"
               >
-                LinkedIn <ExternalLink className="w-4 h-4 text-[#f4c56a]" />
+                LinkedIn <ExternalLink className="w-4 h-4 text-[#ff8f5c]" />
               </MagneticButton>
             </div>
           </motion.div>

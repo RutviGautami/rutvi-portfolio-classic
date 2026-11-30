@@ -20,89 +20,50 @@
 }
 
 .text-gradient {
-  background: linear-gradient(125deg, #fff6e0 0%, #f4c56a 35%, #c4b5fd 72%, #f472b6 100%);
+  background: linear-gradient(125deg, #fff5fa 0%, #ff5ca8 26%, #ff8f5c 52%, #c084fc 78%, #5eead4 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-.text-gold {
-  background: linear-gradient(135deg, #fef3c7 0%, #f4c56a 50%, #d99b38 100%);
+.text-rose-gold {
+  background: linear-gradient(135deg, #ffe4f2 0%, #ff63b1 45%, #ffa26b 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-.aether-panel {
-  background: linear-gradient(160deg, rgba(16, 15, 29, 0.72) 0%, rgba(7, 7, 15, 0.84) 100%);
+.velvet-panel {
+  background: linear-gradient(155deg, rgba(35, 14, 58, 0.68) 0%, rgba(16, 6, 30, 0.84) 100%);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(255, 255, 255, 0.085);
+  border: 1px solid rgba(255, 130, 198, 0.18);
 }
 
-.aether-card-glow {
+.prism-border {
   position: relative;
-  transition: border-color 0.35s ease, transform 0.35s ease;
 }
 
-.aether-card-glow::before {
+.prism-border::before {
   content: "";
   position: absolute;
   inset: -1px;
   border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    135deg,
-    rgba(244, 197, 106, 0.45),
-    rgba(167, 139, 250, 0.25) 45%,
-    rgba(255, 255, 255, 0.06) 80%
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--shimmer-angle),
+    #ff4da6,
+    #ff8f5c,
+    #facc15,
+    #34d399,
+    #a855f7,
+    #ff4da6
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
+  animation: shimmerSpin 6.5s linear infinite;
   pointer-events: none;
-  opacity: 0.55;
-  transition: opacity 0.35s ease;
-}
-
-.aether-card-glow:hover::before {
-  opacity: 1;
-}
-
-@keyframes floatSmooth {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-}
-
-.animate-float-slow {
-  animation: floatSmooth 6s ease-in-out infinite;
-}
-
-@keyframes slowOrbit {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.animate-orbit-slow {
-  animation: slowOrbit 36s linear infinite;
-}
-
-@keyframes marqueeScroll {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-33.333%); }
-}
-
-@keyframes marqueeScrollReverse {
-  0% { transform: translateX(-33.333%); }
-  100% { transform: translateX(0%); }
-}
-
-.animate-marquee {
-  animation: marqueeScroll 30s linear infinite;
-}
-
-.animate-marquee-reverse {
-  animation: marqueeScrollReverse 34s linear infinite;
 }
 
 @property --shimmer-angle {
@@ -117,28 +78,43 @@
   }
 }
 
-.celestial-border {
-  position: relative;
+@keyframes floatSmooth {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(1.5deg); }
 }
 
-.celestial-border::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1.25px;
-  background: conic-gradient(
-    from var(--shimmer-angle),
-    rgba(244, 197, 106, 0.78),
-    rgba(167, 139, 250, 0.52),
-    rgba(244, 114, 182, 0.48),
-    transparent 35%,
-    transparent 72%,
-    rgba(244, 197, 106, 0.78)
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  animation: shimmerSpin 9s linear infinite;
-  pointer-events: none;
+.animate-float-slow {
+  animation: floatSmooth 5.5s ease-in-out infinite;
+}
+
+@keyframes spinBadge {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin-badge {
+  animation: spinBadge 18s linear infinite;
+}
+
+@keyframes marqueeScroll {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-33.333%); }
+}
+
+@keyframes marqueeScrollReverse {
+  0% { transform: translateX(-33.333%); }
+  100% { transform: translateX(0%); }
+}
+
+.animate-marquee {
+  animation: marqueeScroll 25s linear infinite;
+}
+
+.animate-marquee-reverse {
+  animation: marqueeScrollReverse 29s linear infinite;
+}
+
+.stroke-text-faint {
+  -webkit-text-stroke: 1px rgba(255, 118, 189, 0.24);
+  color: transparent;
 }

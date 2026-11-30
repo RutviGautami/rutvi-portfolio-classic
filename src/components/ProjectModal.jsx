@@ -11,51 +11,51 @@ export default function ProjectModal({ project, onClose }) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-[#030308]/85 backdrop-blur-lg flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#0b0314]/85 backdrop-blur-lg flex items-center justify-center p-4"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 24 }}
+            initial={{ opacity: 0, scale: 0.92, y: 24 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, y: 24 }}
+            exit={{ opacity: 0, scale: 0.92, y: 24 }}
             transition={{ type: "spring", stiffness: 280, damping: 24 }}
             onClick={(e) => e.stopPropagation()}
-            className="celestial-border aether-panel rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto"
+            className="prism-border velvet-panel rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto"
           >
             <div className="flex justify-between items-start gap-4">
               <div>
-                <span className="inline-block text-[11px] font-medium uppercase tracking-wider px-3 py-1 rounded-full bg-[#f4c56a]/12 text-[#fce3a6] border border-[#f4c56a]/30 mb-2">
+                <span className="inline-block text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[#ff4da6]/15 text-[#ffb3d9] border border-[#ff4da6]/35 mb-2">
                   {project.badge}
                 </span>
                 <h3 className="text-2xl font-display font-bold text-white">{project.title}</h3>
-                <p className="text-sm text-slate-400 mt-0.5">{project.subtitle}</p>
+                <p className="text-sm text-pink-200/75 mt-0.5">{project.subtitle}</p>
               </div>
               <button
                 onClick={onClose}
-                className="p-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white transition cursor-pointer"
+                className="p-2 rounded-full bg-white/5 hover:bg-pink-500/20 border border-white/10 text-pink-100 hover:text-white transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <p className="text-sm text-slate-200 leading-relaxed">{project.summary}</p>
+            <p className="text-sm text-pink-50/90 leading-relaxed">{project.summary}</p>
 
             {/* Architecture Pipeline */}
-            <div className="rounded-2xl bg-black/45 border border-white/10 p-4">
-              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#f4c56a] mb-2">
+            <div className="rounded-2xl bg-[#140724]/80 border border-pink-400/20 p-4">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#ff8f5c] mb-2">
                 <Layers className="w-4 h-4" /> System Architecture Flow
               </div>
-              <p className="text-xs font-mono text-slate-300 leading-relaxed">{project.architecture}</p>
+              <p className="text-xs font-mono text-pink-100/90 leading-relaxed">{project.architecture}</p>
             </div>
 
             {/* Key Engineering Highlights */}
             <div className="space-y-2">
-              <h4 className="text-xs font-medium uppercase tracking-wider text-slate-400">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-pink-200/75">
                 Key Engineering Highlights
               </h4>
               <ul className="space-y-2">
                 {project.highlights.map((h, i) => (
-                  <li key={i} className="flex items-start gap-2.5 text-sm text-slate-200">
-                    <CheckCircle2 className="w-4 h-4 text-[#f4c56a] shrink-0 mt-0.5" />
+                  <li key={i} className="flex items-start gap-2.5 text-sm text-pink-50/90">
+                    <CheckCircle2 className="w-4 h-4 text-[#ff5ca8] shrink-0 mt-0.5" />
                     <span>{h}</span>
                   </li>
                 ))}
@@ -67,7 +67,7 @@ export default function ProjectModal({ project, onClose }) {
               {project.stack.map((tech) => (
                 <span
                   key={tech}
-                  className="text-xs px-3 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300"
+                  className="text-xs px-3 py-1 rounded-full bg-white/5 border border-pink-300/20 text-pink-100"
                 >
                   {tech}
                 </span>
@@ -81,7 +81,7 @@ export default function ProjectModal({ project, onClose }) {
                     href={project.repoUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-slate-100 font-semibold text-sm transition"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-white font-semibold text-sm transition"
                   >
                     <Github className="w-4 h-4" /> View Source
                   </a>
@@ -91,7 +91,7 @@ export default function ProjectModal({ project, onClose }) {
                     href={project.liveUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#f4c56a] to-[#e0a642] text-[#09080f] font-bold text-sm hover:opacity-95 transition"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#ff4da6] via-[#ff7b5c] to-[#c084fc] text-white font-bold text-sm hover:opacity-95 transition"
                   >
                     Open Live App <ExternalLink className="w-4 h-4" />
                   </a>
@@ -101,7 +101,7 @@ export default function ProjectModal({ project, onClose }) {
                     href={project.externalUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#f4c56a] to-[#e0a642] text-[#09080f] font-bold text-sm hover:opacity-95 transition"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#ff4da6] via-[#ff7b5c] to-[#c084fc] text-white font-bold text-sm hover:opacity-95 transition"
                   >
                     Open TechFest Drive Portfolio <ExternalLink className="w-4 h-4" />
                   </a>

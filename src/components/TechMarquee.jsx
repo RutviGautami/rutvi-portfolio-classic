@@ -36,9 +36,9 @@ function MarqueeTrack({ items, reverse = false }) {
         {repeated.map((item, i) => (
           <span
             key={`${item}-${i}`}
-            className="px-4 py-2 rounded-full aether-panel text-xs text-slate-200 whitespace-nowrap hover:border-[#f4c56a]/50 hover:text-[#fce3a6] transition"
+            className="px-4 py-2 rounded-full velvet-panel text-xs font-medium text-pink-50 whitespace-nowrap hover:border-[#ff5ca8]/65 hover:text-[#ffd6eb] transition"
           >
-            <span className="text-[#f4c56a]/70 mr-2">✦</span>
+            <span className="text-[#ff6bb5] mr-2">✿</span>
             {item}
           </span>
         ))}
@@ -50,8 +50,8 @@ function MarqueeTrack({ items, reverse = false }) {
 export default function TechMarquee() {
   return (
     <div className="space-y-3 py-2 relative">
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#04040a] to-transparent z-10" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#04040a] to-transparent z-10" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#0d0418] to-transparent z-10" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#0d0418] to-transparent z-10" />
       <MarqueeTrack items={ROW_ONE} />
       <MarqueeTrack items={ROW_TWO} reverse />
     </div>

@@ -25,8 +25,8 @@ export const PROJECTS = [
     title: "Student Project Management System (SPMS)",
     subtitle: "Enterprise Full-Stack Web App",
     category: "Full-Stack",
-    gradient: "from-cyan-500/20 via-blue-500/10 to-indigo-500/20",
-    borderAccent: "hover:border-cyan-400/60",
+    gradient: "from-[#ff4da6]/20 via-[#a855f7]/12 to-[#ff8f5c]/15",
+    borderAccent: "hover:border-[#ff5ca8]/60",
     badge: "ASP.NET Core 10 + React 18",
     repoUrl: "https://github.com/RutviGautami/SPMS-FullStack",
     stack: ["C#", "ASP.NET Core 10", "EF Core", "SQL Server", "JWT + Refresh Tokens", "FluentValidation", "React 18", "Tailwind CSS", "Recharts"],
@@ -166,16 +166,16 @@ export const TARGET_ROLES = [
   {
     id: "swe",
     label: "Software Engineer",
-    code: "Chapter I · Software Engineering",
-    accent: "from-[#f4c56a] to-[#e2a43b]",
-    borderAccent: "border-[#f4c56a]/35",
-    headline: "Modular, debuggable software backed by strong DSA fundamentals.",
+    code: "Track I · Software Engineering",
+    accent: "from-[#ff4da6] to-[#ff8f5c]",
+    borderAccent: "border-[#ff5ca8]/45",
+    headline: "Modular, resilient systems built on strong algorithmic foundations.",
     pitch:
-      "Grounded in Data Structures & Algorithms (C, Java, Python), OOP, and competitive coding — sharpened over 6 months mentoring undergraduates in Data Structures labs.",
+      "Rooted in Data Structures & Algorithms (C, Java, Python), OOP, and competitive programming — strengthened by 6 months mentoring undergraduates through Data Structures labs.",
     proofPoints: [
       "1st Position in a competitive HackerRank coding contest; active on LeetCode & Codeforces.",
-      "6 months as Teaching Assistant mentoring students on pointers, recursion, trees, and complexity.",
-      "Shipped multi-layered SPMS (ASP.NET Core + React) and SMMS (Express + MySQL + React) platforms."
+      "6 months as Teaching Assistant guiding students on pointers, recursion, trees, and complexity.",
+      "Shipped multi-layered SPMS (ASP.NET Core + React) and SMMS (Express + MySQL + React) systems."
     ],
     tools: ["DSA (C / Java / Python)", "OOP", "ASP.NET Core", "Node.js", "React", "Git & GitHub"],
     matchingCategory: "Full-Stack"
@@ -183,16 +183,16 @@ export const TARGET_ROLES = [
   {
     id: "ml",
     label: "ML & AI Engineer",
-    code: "Chapter II · Machine Learning & AI",
-    accent: "from-[#c4b5fd] to-[#f472b6]",
-    borderAccent: "border-[#c4b5fd]/35",
-    headline: "From spectral feature extraction & model benchmarking to FastAPI inference.",
+    code: "Track II · Machine Learning & AI",
+    accent: "from-[#e879f9] to-[#ff4da6]",
+    borderAccent: "border-[#e879f9]/45",
+    headline: "From spectral audio features & model benchmarking to live FastAPI inference.",
     pitch:
-      "Built applied ML classifiers and Retrieval-Augmented Generation (RAG) systems — comparing algorithms rigorously and wrapping trained models in fast web APIs.",
+      "Built applied ML classifiers and Retrieval-Augmented Generation (RAG) systems — evaluating multiple algorithms systematically and delivering interactive AI experiences.",
     proofPoints: [
       "BeatSync AI: Extracted 57 spectral audio features via Librosa across 10 GTZAN genres, benchmarked 7 models, and reached 91.34% accuracy with an RBF SVM.",
-      "POLARIS (SIH 2026): Integrated a Python FastAPI RAG service (PyPDF2 + cosine similarity + Gemini) producing verbatim page-level citations.",
-      "MCQ Hub AI: Engineered browser-native PDF/PPTX topic extraction and multi-provider LLM quiz pipelines."
+      "POLARIS (SIH 2026): Integrated a Python FastAPI RAG service (PyPDF2 + cosine similarity + Gemini) returning verbatim page-level citations.",
+      "MCQ Hub AI: Built browser-native PDF/PPTX topic parsing and multi-provider LLM quiz pipelines."
     ],
     tools: ["Python", "Scikit-learn", "Librosa", "FastAPI", "PyPDF2", "Pandas", "RAG / LLM APIs"],
     matchingCategory: "AI & ML"
@@ -200,16 +200,16 @@ export const TARGET_ROLES = [
   {
     id: "data",
     label: "Data & SQL Analyst",
-    code: "Chapter III · Data & Analytics",
-    accent: "from-[#93c5fd] to-[#c4b5fd]",
-    borderAccent: "border-[#93c5fd]/35",
-    headline: "Turning relational schemas, aggregations, and telemetry into insight.",
+    code: "Track III · Data & Analytics",
+    accent: "from-[#ff8f5c] to-[#facc15]",
+    borderAccent: "border-[#ff8f5c]/45",
+    headline: "Turning relational schemas, aggregations, and telemetry into clear stories.",
     pitch:
-      "Combining deep SQL Server / T-SQL lab mentorship with Pandas transformations, MongoDB aggregation pipelines, and interactive Recharts & Leaflet GIS visual stories.",
+      "Uniting 6 months of T-SQL Teaching Assistant mentorship with Pandas transformations, MongoDB aggregation pipelines, and visual Recharts & Leaflet GIS dashboards.",
     proofPoints: [
-      "6 months as T-SQL Teaching Assistant guiding students across joins, constraints, stored procedures, triggers, UDFs, and cursors.",
-      "Designed multi-table schemas in SQL Server & MySQL alongside MongoDB aggregation and $lookup join pipelines.",
-      "Built role-based analytics dashboards (Recharts) and polar telemetry + wind-chill risk views in POLARIS."
+      "6 months as T-SQL Teaching Assistant mentoring batches on joins, constraints, stored procedures, triggers, UDFs, and cursors.",
+      "Designed normalized schemas in SQL Server & MySQL alongside MongoDB aggregation and $lookup pipelines.",
+      "Built role-based analytics dashboards (Recharts) and polar telemetry + wind-chill risk visuals in POLARIS."
     ],
     tools: ["T-SQL / SQL Server", "PostgreSQL & MySQL", "MongoDB Aggregation", "Pandas", "Recharts", "Leaflet GIS"],
     matchingCategory: "AI & ML"
@@ -217,16 +217,16 @@ export const TARGET_ROLES = [
   {
     id: "fullstack",
     label: "Full-Stack Developer",
-    code: "Chapter IV · Full-Stack Systems",
-    accent: "from-[#f4c56a] to-[#c4b5fd]",
-    borderAccent: "border-[#f4c56a]/35",
-    headline: "Owning every layer — REST contracts & auth to kinetic React interfaces.",
+    code: "Track IV · Full-Stack Systems",
+    accent: "from-[#c084fc] to-[#5eead4]",
+    borderAccent: "border-[#c084fc]/45",
+    headline: "Owning every layer — REST contracts & security to expressive React UIs.",
     pitch:
-      "Comfortable shipping across both C#/.NET and Node.js/Express backends paired with responsive React, Tailwind CSS, Framer Motion, and client-side utilities.",
+      "Fluent across both C#/.NET and Node.js/Express backends paired with expressive React, Tailwind CSS, Framer Motion, and browser document utilities.",
     proofPoints: [
       "SPMS: 12 REST API controllers in ASP.NET Core 10, FluentValidation filters, JWT refresh-token rotation, and React 18 dashboards.",
-      "SMMS: Express 5 + MySQL REST backend with JWT + bcrypt auth powering Admin, Mentor, and Student portals.",
-      "MCQ Hub AI & TechFest Suites: Live interactive web applications blending motion design and engineering utility."
+      "SMMS: Express 5 + MySQL REST API with JWT + bcrypt authentication powering Admin, Mentor, and Student portals.",
+      "MCQ Hub AI & TechFest Suites: Interactive deployed React apps combining bold visual craft and practical engineering."
     ],
     tools: ["React 18/19", "Tailwind CSS", "Framer Motion", "Node.js / Express", "ASP.NET Core 10", "JWT Auth"],
     matchingCategory: "Full-Stack"
@@ -234,16 +234,16 @@ export const TARGET_ROLES = [
   {
     id: "backend",
     label: "Backend & API Engineer",
-    code: "Chapter V · Backend Architecture",
-    accent: "from-[#f9a8d4] to-[#f4c56a]",
-    borderAccent: "border-[#f9a8d4]/35",
-    headline: "Predictable API contracts, validation filters, RBAC security & persistence.",
+    code: "Track V · Backend Architecture",
+    accent: "from-[#f472b6] to-[#a855f7]",
+    borderAccent: "border-[#f472b6]/45",
+    headline: "Clean validation filters, structured DTOs, RBAC security & persistence.",
     pitch:
-      "Focused on clean DTO patterns, centralized exception handling, token security, and relational or NoSQL persistence across scalable microservices.",
+      "Focused on predictable API contracts, global exception middleware, token security, and reliable SQL/NoSQL data modeling across scalable services.",
     proofPoints: [
-      "Built standardized ApiResponse DTOs, ValidationFilter, GlobalExceptionFilter, and OpenAPI/Scalar docs in ASP.NET Core 10.",
+      "Engineered standardized ApiResponse DTOs, ValidationFilter, GlobalExceptionFilter, and OpenAPI/Scalar docs in ASP.NET Core 10.",
       "Structured Express 5 modular MVC APIs (models, services, routes, JWT middleware) backed by MySQL.",
-      "Built Python FastAPI inference & RAG microservices integrating cleanly alongside Node/MongoDB services."
+      "Built Python FastAPI inference & RAG microservices communicating alongside Node/MongoDB services."
     ],
     tools: ["ASP.NET Core 10", "EF Core", "Express 5", "FastAPI", "JWT + Refresh Tokens", "REST / OpenAPI"],
     matchingCategory: "Full-Stack"

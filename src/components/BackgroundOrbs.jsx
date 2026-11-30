@@ -4,23 +4,32 @@ import { motion } from "framer-motion";
 export default function BackgroundOrbs() {
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+      {/* Magenta Rose Bloom */}
       <motion.div
-        animate={{ x: [0, 60, -35, 0], y: [0, -45, 35, 0], scale: [1, 1.15, 0.94, 1] }}
-        transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -top-32 -left-24 w-[52vw] h-[52vw] max-w-[680px] max-h-[680px] rounded-full blur-[130px]"
-        style={{ background: "radial-gradient(circle, rgba(244,197,106,0.13), transparent 70%)" }}
+        animate={{ x: [0, 75, -45, 0], y: [0, -50, 40, 0], scale: [1, 1.2, 0.92, 1] }}
+        transition={{ duration: 17, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute -top-28 -left-24 w-[52vw] h-[52vw] max-w-[660px] max-h-[660px] rounded-full blur-[125px]"
+        style={{ background: "radial-gradient(circle, rgba(255, 61, 154, 0.28), transparent 70%)" }}
+      />
+      {/* Electric Orchid Bloom */}
+      <motion.div
+        animate={{ x: [0, -70, 40, 0], y: [0, 55, -35, 0], scale: [1, 0.9, 1.18, 1] }}
+        transition={{ duration: 21, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute top-[18%] -right-28 w-[50vw] h-[50vw] max-w-[620px] max-h-[620px] rounded-full blur-[125px]"
+        style={{ background: "radial-gradient(circle, rgba(168, 85, 247, 0.28), transparent 70%)" }}
+      />
+      {/* Sunset Coral & Mint Accent */}
+      <motion.div
+        animate={{ x: [0, 55, -35, 0], y: [0, -40, 50, 0], scale: [1, 1.15, 0.94, 1] }}
+        transition={{ duration: 24, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute -bottom-28 left-[12%] w-[46vw] h-[46vw] max-w-[560px] max-h-[560px] rounded-full blur-[125px]"
+        style={{ background: "radial-gradient(circle, rgba(255, 132, 92, 0.22), transparent 70%)" }}
       />
       <motion.div
-        animate={{ x: [0, -65, 35, 0], y: [0, 50, -35, 0], scale: [1, 0.92, 1.14, 1] }}
+        animate={{ x: [0, -40, 50, 0], y: [0, -30, 35, 0], scale: [0.95, 1.14, 1, 0.95] }}
         transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute top-[22%] -right-28 w-[48vw] h-[48vw] max-w-[620px] max-h-[620px] rounded-full blur-[130px]"
-        style={{ background: "radial-gradient(circle, rgba(139,92,246,0.18), transparent 70%)" }}
-      />
-      <motion.div
-        animate={{ x: [0, 45, -30, 0], y: [0, -35, 50, 0], scale: [1, 1.12, 0.95, 1] }}
-        transition={{ duration: 28, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -bottom-28 left-[18%] w-[46vw] h-[46vw] max-w-[580px] max-h-[580px] rounded-full blur-[135px]"
-        style={{ background: "radial-gradient(circle, rgba(244,114,182,0.11), transparent 70%)" }}
+        className="absolute top-[60%] right-[12%] w-[36vw] h-[36vw] max-w-[440px] max-h-[440px] rounded-full blur-[120px]"
+        style={{ background: "radial-gradient(circle, rgba(52, 211, 153, 0.14), transparent 70%)" }}
       />
     </div>
   );
