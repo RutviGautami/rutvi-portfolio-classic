@@ -536,12 +536,12 @@ export default function App() {
                 </div>
 
                 <div className="pt-2">
-                  <button
+                  <MagneticButton
                     onClick={() => jumpToMatchingProjects(activeRole.matchingCategory)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#ff4da6]/20 to-[#a855f7]/20 hover:from-[#ff4da6]/35 hover:to-[#a855f7]/35 border border-[#ff5ca8]/45 text-white text-xs font-bold transition cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full velvet-panel border border-[#ff5ca8]/45 text-white text-xs font-bold transition cursor-pointer"
                   >
                     Inspect {activeRole.matchingCategory} Work <ArrowRight className="w-3.5 h-3.5 text-[#ff8f5c]" />
-                  </button>
+                  </MagneticButton>
                 </div>
               </div>
 

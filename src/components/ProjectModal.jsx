@@ -1,6 +1,7 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Layers, ExternalLink, CheckCircle2, Github } from "lucide-react";
+import MagneticButton from "./MagneticButton";
 
 export default function ProjectModal({ project, onClose }) {
   return (
@@ -77,34 +78,34 @@ export default function ProjectModal({ project, onClose }) {
             {(project.externalUrl || project.repoUrl || project.liveUrl) && (
               <div className="pt-2 flex flex-wrap justify-end gap-3">
                 {project.repoUrl && (
-                  <a
+                  <MagneticButton
                     href={project.repoUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-white font-semibold text-sm transition"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/5 border border-white/15 text-white font-semibold text-sm transition"
                   >
                     <Github className="w-4 h-4" /> View Source
-                  </a>
+                  </MagneticButton>
                 )}
                 {project.liveUrl && (
-                  <a
+                  <MagneticButton
                     href={project.liveUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#ff4da6] via-[#ff7b5c] to-[#c084fc] text-white font-bold text-sm hover:opacity-95 transition"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#ff4da6] via-[#ff7b5c] to-[#c084fc] text-white font-bold text-sm transition"
                   >
                     Open Live App <ExternalLink className="w-4 h-4" />
-                  </a>
+                  </MagneticButton>
                 )}
                 {project.externalUrl && (
-                  <a
+                  <MagneticButton
                     href={project.externalUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#ff4da6] via-[#ff7b5c] to-[#c084fc] text-white font-bold text-sm hover:opacity-95 transition"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#ff4da6] via-[#ff7b5c] to-[#c084fc] text-white font-bold text-sm transition"
                   >
                     Open TechFest Drive Portfolio <ExternalLink className="w-4 h-4" />
-                  </a>
+                  </MagneticButton>
                 )}
               </div>
             )}
