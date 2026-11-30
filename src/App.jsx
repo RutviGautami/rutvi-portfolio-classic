@@ -14,8 +14,10 @@ import {
   ExternalLink,
   Github,
   GraduationCap,
+  Layers,
   LayoutGrid,
   Linkedin,
+  List,
   Mail,
   MapPin,
   Search,
@@ -64,9 +66,6 @@ function MaskedReveal({ children, delay = 0 }) {
   );
 }
 
-/**
- * Interactive Colorful Jewel Exhibition Card with pointer-follow prismatic spotlight
- */
 function SpotlightCard({ children, className = "", gradient = "", onClick, dataCursor }) {
   const ref = useRef(null);
   const [coords, setCoords] = useState({ x: 0, y: 0, active: false });
@@ -125,7 +124,8 @@ function RotatingStamp() {
 
 export default function App() {
   const [filter, setFilter] = useState("All");
-  const [projectView, setProjectView] = useState("snap"); // "snap" (Webflow horizontal snap deck) | "grid"
+  const [projectView, setProjectView] = useState("index"); // "index" (Blaise Posmyouck hover list) | "snap" | "grid"
+  const [hoveredIdx, setHoveredIdx] = useState(0);
   const [activeRoleId, setActiveRoleId] = useState(TARGET_ROLES[0].id);
   const [selectedProject, setSelectedProject] = useState(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -149,9 +149,8 @@ export default function App() {
     target: heroRef,
     offset: ["start start", "end start"]
   });
-  const heroTitleY = useTransform(heroProgress, [0, 1], [0, 80]);
-  const heroCoreScale = useTransform(heroProgress, [0, 1], [1, 1.15]);
-  const heroCoreOpacity = useTransform(heroProgress, [0, 0.9], [1, 0.25]);
+  const heroTitleY = useTransform(heroProgress, [0, 1], [0, 65]);
+  const heroCoreY = useTransform(heroProgress, [0, 1], [0, -55]);
 
   const { scrollYProgress: timelineProgress } = useScroll({
     target: timelineRef,
@@ -170,10 +169,17 @@ export default function App() {
   const visibleProjects =
     filter === "All" ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
 
+  const activePreview = visibleProjects[Math.min(hoveredIdx, visibleProjects.length - 1)] || visibleProjects[0];
   const activeRole = TARGET_ROLES.find((r) => r.id === activeRoleId) || TARGET_ROLES[0];
+
+  const handleFilterChange = (cat) => {
+    setFilter(cat);
+    setHoveredIdx(0);
+  };
 
   const jumpToMatchingProjects = (category) => {
     setFilter(category);
+    setHoveredIdx(0);
     const el = document.querySelector("#projects");
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -213,7 +219,7 @@ export default function App() {
       <BackgroundOrbs />
       <CanvasBackdrop />
 
-      {/* Floating Glass Navbar */}
+      {/* Minimalist French Editorial Floating Top Bar */}
       <motion.header
         initial={{ y: -32, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -231,7 +237,7 @@ export default function App() {
 
         <nav className="hidden md:flex items-center gap-6 text-xs font-semibold tracking-wide text-pink-100/80">
           <a href="#roles" className="hover:text-[#ff78bc] transition"><ScrambleText text="Career Tracks" /></a>
-          <a href="#projects" className="hover:text-[#ff78bc] transition"><ScrambleText text="Selected Works" /></a>
+          <a href="#projects" className="hover:text-[#ff78bc] transition"><ScrambleText text="Index" /></a>
           <a href="#experience" className="hover:text-[#ff78bc] transition"><ScrambleText text="Journey" /></a>
           <a href="#skills" className="hover:text-[#ff78bc] transition"><ScrambleText text="Craft" /></a>
           <a href="#contact" className="hover:text-[#ff78bc] transition"><ScrambleText text="Connect" /></a>
@@ -273,138 +279,124 @@ export default function App() {
       </motion.header>
 
       <main className="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 lg:pr-16">
-        {/* CHAPTER 01: FULL-SCREEN SCROLL-SNAP HERO */}
+        {/* CHAPTER 01: ASYMMETRIC EDITORIAL HERO (Blaise Posmyouck Inspired Split) */}
         <section
           id="top"
           ref={heroRef}
-          className="snap-chapter relative min-h-screen flex flex-col justify-center items-center text-center pt-24 pb-10"
+          className="snap-chapter relative min-h-screen flex flex-col justify-center pt-28 pb-10"
         >
-          <motion.div
-            style={{ scale: heroCoreScale, opacity: heroCoreOpacity }}
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 0.95, scale: 1 }}
-            transition={{ duration: 1.25, delay: 1.0, ease: easeExpo }}
-            className="relative mb-1 animate-float-slow"
-          >
-            <Hero3DCore />
-          </motion.div>
+          <div className="grid lg:grid-cols-12 gap-10 items-center">
+            <motion.div style={{ y: heroTitleY }} className="lg:col-span-7 space-y-6">
+              <div className="flex flex-wrap items-center gap-3 text-xs tracking-widest uppercase">
+                <span className="font-mono text-pink-200/75">01 // Portfolio · B.Tech CSE '28</span>
+                <span className="text-pink-400/40">•</span>
+                <span className="inline-flex items-center gap-2 text-[#ff8fc7] font-semibold">
+                  <span className="w-2 h-2 rounded-full bg-[#ff4da6] animate-pulse" />
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={roleIdx}
+                      initial={{ y: 8, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      exit={{ y: -8, opacity: 0 }}
+                      transition={{ duration: 0.35 }}
+                    >
+                      {HERO_SUBROLES[roleIdx]}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
+              </div>
 
-          <motion.div style={{ y: heroTitleY }} className="max-w-4xl mx-auto space-y-5 -mt-4">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 1.12, ease: easeExpo }}
-              className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full velvet-panel border border-[#ff5ca8]/40 text-xs font-semibold tracking-wider uppercase text-pink-100"
-            >
-              <span className="w-2 h-2 rounded-full bg-[#ff4da6] animate-pulse" />
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={roleIdx}
-                  initial={{ y: 8, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: -8, opacity: 0 }}
-                  transition={{ duration: 0.35 }}
+              <h1 className="text-4xl sm:text-6xl lg:text-[4.15rem] font-display font-bold leading-[1.03] tracking-tight text-white">
+                <MaskedReveal delay={1.12}>Designing </MaskedReveal>
+                <MaskedReveal delay={1.2}>
+                  <span className="font-editorial italic font-bold text-gradient pr-1">
+                    Expressive
+                  </span>{" "}
+                </MaskedReveal>
+                <MaskedReveal delay={1.26}>Web Craft, </MaskedReveal>
+                <br className="hidden sm:block" />
+                <MaskedReveal delay={1.34}>ML Models &amp; Scalable Code.</MaskedReveal>
+              </h1>
+
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.9, delay: 1.42, ease: easeExpo }}
+                className="text-pink-100/85 text-base sm:text-lg leading-relaxed max-w-xl"
+              >
+                I'm <strong className="text-white">Rutvi Gautami</strong> — Computer Science undergraduate at
+                Darshan University (<span className="text-[#ff78bc] font-bold">8.64 CGPA</span>) and Teaching Assistant for T-SQL &amp; Data Structures. Available for{" "}
+                <span className="text-[#ff9c70] font-semibold">Software Engineering</span>,{" "}
+                <span className="text-[#e879f9] font-semibold">ML/AI</span>,{" "}
+                <span className="text-[#5eead4] font-semibold">Data Analytics</span> &amp;{" "}
+                <span className="text-white font-semibold">Full-Stack</span> roles.
+              </motion.p>
+
+              <motion.div
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 1.5, ease: easeExpo }}
+                className="flex flex-wrap items-center gap-3.5 pt-1"
+              >
+                <MagneticButton
+                  href="#projects"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-[#ff4da6] via-[#ff7b5c] to-[#c084fc] text-white font-bold text-sm shadow-xl shadow-pink-500/25"
                 >
-                  Open to {HERO_SUBROLES[roleIdx]} Roles
-                </motion.span>
-              </AnimatePresence>
+                  Explore Index <ArrowUpRight className="w-4 h-4" />
+                </MagneticButton>
+                <MagneticButton
+                  href="#roles"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full velvet-panel border border-pink-400/35 hover:border-[#ff5ca8] text-white font-semibold text-sm transition"
+                >
+                  Career Tracks <ArrowRight className="w-4 h-4 text-[#ff78bc]" />
+                </MagneticButton>
+                <MagneticButton
+                  href={PROFILE.techfestDrive}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full velvet-panel border border-purple-400/35 hover:border-[#ff8f5c] text-white font-semibold text-sm transition"
+                >
+                  <Sparkles className="w-4 h-4 text-[#ff8f5c]" /> TechFest Works
+                </MagneticButton>
+              </motion.div>
+
+              <div className="pt-2 flex flex-wrap items-center gap-4 border-t border-pink-300/15 text-xs text-pink-200/80">
+                <span>Profiles:</span>
+                <a href={PROFILE.leetcode} target="_blank" rel="noreferrer" className="hover:text-[#ff78bc] transition">LeetCode ↗</a>
+                <a href={PROFILE.codeforces} target="_blank" rel="noreferrer" className="hover:text-[#ff78bc] transition">Codeforces ↗</a>
+                <a href={PROFILE.hackerrank} target="_blank" rel="noreferrer" className="hover:text-[#ff78bc] transition">HackerRank #1 ↗</a>
+              </div>
             </motion.div>
 
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-display font-bold leading-[1.03] tracking-tight text-white">
-              <MaskedReveal delay={1.18}>Engineering </MaskedReveal>
-              <MaskedReveal delay={1.25}>
-                <span className="font-editorial italic font-bold text-gradient pr-1">
-                  Fearless
-                </span>{" "}
-              </MaskedReveal>
-              <MaskedReveal delay={1.32}>Software, </MaskedReveal>
-              <br className="hidden sm:block" />
-              <MaskedReveal delay={1.38}>ML Models &amp; Bold Web Craft.</MaskedReveal>
-            </h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, delay: 1.46, ease: easeExpo }}
-              className="text-pink-100/85 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto"
-            >
-              I'm <strong className="text-white">Rutvi Gautami</strong> — CSE undergraduate at
-              Darshan University (<span className="text-[#ff78bc] font-bold">8.64 CGPA</span>) and Teaching Assistant for T-SQL &amp; Data Structures. Ready for{" "}
-              <span className="text-[#ff9c70] font-semibold">Software Engineering</span>,{" "}
-              <span className="text-[#e879f9] font-semibold">Machine Learning</span>,{" "}
-              <span className="text-[#5eead4] font-semibold">Data Analytics</span> &amp;{" "}
-              <span className="text-white font-semibold">Full-Stack</span> teams.
-            </motion.p>
-
+            {/* Right Asymmetric Spatial Sculpture Stage */}
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 1.54, ease: easeExpo }}
-              className="flex flex-wrap items-center justify-center gap-4 pt-1"
+              style={{ y: heroCoreY }}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 1.15, delay: 1.15, ease: easeExpo }}
+              className="lg:col-span-5 flex flex-col items-center justify-center relative"
             >
-              <RotatingStamp />
-
-              <MagneticButton
-                href="#roles"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-[#ff4da6] via-[#ff7b5c] to-[#c084fc] text-white font-bold text-sm shadow-xl shadow-pink-500/25"
-              >
-                Explore Career Tracks <ArrowUpRight className="w-4 h-4" />
-              </MagneticButton>
-              <MagneticButton
-                href="#projects"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full velvet-panel border border-pink-400/35 hover:border-[#ff5ca8] text-white font-semibold text-sm transition"
-              >
-                Selected Works <ArrowRight className="w-4 h-4 text-[#ff78bc]" />
-              </MagneticButton>
-              <MagneticButton
-                href={PROFILE.techfestDrive}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full velvet-panel border border-purple-400/35 hover:border-[#ff8f5c] text-white font-semibold text-sm transition"
-              >
-                <Sparkles className="w-4 h-4 text-[#ff8f5c]" /> TechFest Creations
-              </MagneticButton>
+              <div className="relative flex flex-col items-center">
+                <div className="animate-float-slow">
+                  <Hero3DCore />
+                </div>
+                <div className="flex items-center gap-4 -mt-2">
+                  <RotatingStamp />
+                  <div className="velvet-panel rounded-2xl px-4 py-2.5 border border-pink-300/20 text-left text-xs space-y-0.5">
+                    <div className="font-semibold text-white">SIH 2026 • TechFest CA</div>
+                    <div className="text-pink-200/75">8+ Live Web, AI &amp; Data Systems</div>
+                  </div>
+                </div>
+              </div>
             </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1.68, duration: 0.7 }}
-              className="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs text-pink-200/80"
-            >
-              <a
-                href={PROFILE.leetcode}
-                target="_blank"
-                rel="noreferrer"
-                className="px-3.5 py-1 rounded-full bg-white/5 border border-pink-400/25 hover:border-[#ff5ca8] hover:text-white transition"
-              >
-                LeetCode ↗
-              </a>
-              <a
-                href={PROFILE.codeforces}
-                target="_blank"
-                rel="noreferrer"
-                className="px-3.5 py-1 rounded-full bg-white/5 border border-purple-400/25 hover:border-[#c084fc] hover:text-white transition"
-              >
-                Codeforces ↗
-              </a>
-              <a
-                href={PROFILE.hackerrank}
-                target="_blank"
-                rel="noreferrer"
-                className="px-3.5 py-1 rounded-full bg-white/5 border border-amber-400/30 hover:border-[#ff8f5c] hover:text-white transition"
-              >
-                HackerRank #1 Winner ↗
-              </a>
-            </motion.div>
-          </motion.div>
+          </div>
 
           <motion.a
             href="#kinetic-statement"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 0.85, y: [0, 6, 0] }}
-            transition={{ opacity: { delay: 1.8 }, y: { duration: 2.2, repeat: Infinity } }}
-            className="mt-6 inline-flex flex-col items-center gap-1.5 text-[11px] uppercase tracking-[0.28em] text-pink-200/70 hover:text-[#ff78bc] transition"
+            animate={{ opacity: 0.8, y: [0, 6, 0] }}
+            transition={{ opacity: { delay: 1.7 }, y: { duration: 2.2, repeat: Infinity } }}
+            className="mt-8 self-center inline-flex flex-col items-center gap-1.5 text-[11px] uppercase tracking-[0.28em] text-pink-200/70 hover:text-[#ff78bc] transition"
           >
             <span>Scroll to Snap</span>
             <ArrowDown className="w-3.5 h-3.5" />
@@ -568,21 +560,21 @@ export default function App() {
           </AnimatePresence>
         </section>
 
-        {/* CHAPTER 04: SELECTED CREATIONS (HORIZONTAL SNAP DECK + GRID TOGGLE) */}
+        {/* CHAPTER 04: SELECTED CREATIONS (BLAISE POSMYOUCK INDEX HOVER + SNAP DECK + GRID) */}
         <section id="projects" className="snap-chapter min-h-screen flex flex-col justify-center py-20 space-y-7">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1.5">
               <span className="text-xs uppercase tracking-[0.28em] text-[#ff78bc] font-bold">
-                Curated Portfolio
+                Curated Index &amp; Preview
               </span>
               <h2 className="text-3xl sm:text-5xl font-display font-bold text-white">
                 <MaskedReveal>Selected </MaskedReveal>
                 <MaskedReveal delay={0.08}>
-                  <span className="font-editorial italic font-bold text-gradient">Creations</span>
+                  <span className="font-editorial italic font-bold text-gradient">Works</span>
                 </MaskedReveal>
               </h2>
               <p className="text-sm text-pink-100/70">
-                Swipe or snap horizontally through builds, or switch to Grid View to scan all projects together.
+                Hover rows to preview live architecture, or switch between Index, Snap Deck, and Grid views.
               </p>
             </div>
 
@@ -593,7 +585,7 @@ export default function App() {
                   return (
                     <button
                       key={cat}
-                      onClick={() => setFilter(cat)}
+                      onClick={() => handleFilterChange(cat)}
                       className={`relative px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
                         active ? "text-[#140520]" : "text-pink-100 hover:text-white"
                       }`}
@@ -613,6 +605,17 @@ export default function App() {
 
               <div className="flex items-center gap-1 velvet-panel p-1 rounded-full">
                 <button
+                  onClick={() => setProjectView("index")}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                    projectView === "index"
+                      ? "bg-pink-500/25 text-white border border-pink-400/40"
+                      : "text-pink-200/70 hover:text-white"
+                  }`}
+                  title="Editorial Hover Index"
+                >
+                  <List className="w-3.5 h-3.5" /> Index
+                </button>
+                <button
                   onClick={() => setProjectView("snap")}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                     projectView === "snap"
@@ -621,7 +624,7 @@ export default function App() {
                   }`}
                   title="Horizontal Scroll Snap Deck"
                 >
-                  <SlidersHorizontal className="w-3.5 h-3.5" /> Snap Deck
+                  <SlidersHorizontal className="w-3.5 h-3.5" /> Snap
                 </button>
                 <button
                   onClick={() => setProjectView("grid")}
@@ -638,7 +641,143 @@ export default function App() {
             </div>
           </div>
 
-          {projectView === "snap" ? (
+          {projectView === "index" && activePreview && (
+            <div className="grid lg:grid-cols-12 gap-8 items-start">
+              {/* Left Numbered Hairline Project List */}
+              <div className="lg:col-span-7 divide-y divide-pink-300/15 border-y border-pink-300/15">
+                {visibleProjects.map((proj, idx) => {
+                  const isActive = proj.id === activePreview.id;
+                  return (
+                    <motion.div
+                      key={proj.id}
+                      onMouseEnter={() => setHoveredIdx(idx)}
+                      onClick={() => setSelectedProject(proj)}
+                      data-cursor="Open ✦"
+                      className={`group flex items-center justify-between gap-4 py-4 px-3 rounded-xl cursor-pointer transition-colors ${
+                        isActive ? "bg-pink-500/10" : "hover:bg-white/[0.03]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-4 min-w-0">
+                        <span
+                          className={`text-xs font-mono font-bold transition ${
+                            isActive ? "text-[#ff5ca8]" : "text-pink-200/45"
+                          }`}
+                        >
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <motion.div
+                          animate={{ x: isActive ? 8 : 0 }}
+                          transition={{ type: "spring", stiffness: 320, damping: 24 }}
+                          className="min-w-0"
+                        >
+                          <h3 className="font-display font-bold text-base sm:text-lg text-white truncate">
+                            {proj.title}
+                          </h3>
+                          <p className="text-xs text-pink-200/70 truncate">
+                            {proj.category} · {proj.subtitle}
+                          </p>
+                        </motion.div>
+                      </div>
+
+                      <div className="flex items-center gap-3 shrink-0">
+                        <span className="hidden sm:inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-white/5 border border-pink-300/20 text-pink-100">
+                          {proj.badge}
+                        </span>
+                        <ArrowUpRight
+                          className={`w-4 h-4 transition-transform ${
+                            isActive
+                              ? "text-[#ff8f5c] translate-x-0.5 -translate-y-0.5"
+                              : "text-pink-200/50"
+                          }`}
+                        />
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
+
+              {/* Right Sticky Animated Case-Study Preview */}
+              <div className="lg:col-span-5 lg:sticky lg:top-28">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activePreview.id}
+                    initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -12, scale: 0.98 }}
+                    transition={{ duration: 0.35, ease: easeExpo }}
+                    className={`prism-border velvet-panel rounded-3xl p-6 sm:p-7 space-y-5 bg-gradient-to-br ${activePreview.gradient} shadow-2xl`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#1a082f]/80 text-[#ffb3d9] border border-[#ff5ca8]/35">
+                        {activePreview.badge}
+                      </span>
+                      <span className="text-xs font-mono text-pink-200/70">{activePreview.category}</span>
+                    </div>
+
+                    <div>
+                      <h3 className="text-xl font-display font-bold text-white leading-snug">
+                        {activePreview.title}
+                      </h3>
+                      <p className="text-sm text-pink-50/85 mt-2 leading-relaxed">
+                        {activePreview.summary}
+                      </p>
+                    </div>
+
+                    <div className="rounded-2xl bg-[#140724]/80 border border-pink-400/20 p-3.5 space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#ff8f5c]">
+                        <Layers className="w-3.5 h-3.5" /> Architecture Flow
+                      </div>
+                      <p className="text-xs font-mono text-pink-100/85 leading-relaxed">
+                        {activePreview.architecture}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {activePreview.stack.slice(0, 5).map((t) => (
+                        <span
+                          key={t}
+                          className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-pink-100"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                      <MagneticButton
+                        onClick={() => setSelectedProject(activePreview)}
+                        className="px-4 py-2 rounded-full bg-gradient-to-r from-[#ff4da6] to-[#ff8f5c] text-white font-bold text-xs cursor-pointer"
+                      >
+                        Full Details <ArrowUpRight className="w-3.5 h-3.5" />
+                      </MagneticButton>
+                      {activePreview.liveUrl && (
+                        <MagneticButton
+                          href={activePreview.liveUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="px-4 py-2 rounded-full velvet-panel border border-pink-400/35 text-white font-semibold text-xs"
+                        >
+                          Live Demo <ExternalLink className="w-3.5 h-3.5 text-[#ff8f5c]" />
+                        </MagneticButton>
+                      )}
+                      {activePreview.repoUrl && (
+                        <MagneticButton
+                          href={activePreview.repoUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="px-4 py-2 rounded-full velvet-panel border border-white/15 text-pink-100 font-semibold text-xs"
+                        >
+                          <Github className="w-3.5 h-3.5" /> Source
+                        </MagneticButton>
+                      )}
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
+          )}
+
+          {projectView === "snap" && (
             <div className="space-y-4">
               <div className="flex items-center justify-between text-xs text-pink-200/75">
                 <span>Showing {visibleProjects.length} projects • Horizontal Snap Track</span>
@@ -713,7 +852,9 @@ export default function App() {
                 ))}
               </div>
             </div>
-          ) : (
+          )}
+
+          {projectView === "grid" && (
             <motion.div layout className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               <AnimatePresence mode="popLayout">
                 {visibleProjects.map((proj) => (
