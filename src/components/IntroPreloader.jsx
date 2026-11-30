@@ -44,7 +44,7 @@ export default function IntroPreloader({ onComplete }) {
           >
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-pink-400/30 text-[11px] uppercase tracking-[0.28em] text-pink-200 font-semibold">
               <span className="w-1.5 h-1.5 rounded-full bg-[#ff5ca8] animate-ping" />
-              Built With Confidence
+              Portfolio
             </div>
 
             <div className="text-4xl sm:text-5xl font-display font-bold tracking-tight text-white">

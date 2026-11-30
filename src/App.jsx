@@ -114,7 +114,7 @@ function RotatingStamp() {
         </defs>
         <text className="fill-[#ffb3d9] text-[10.5px] uppercase tracking-[0.22em] font-semibold">
           <textPath href="#stampCircle" startOffset="0%">
-            BUILT TO LEAD • CODE LIKE HER •{" "}
+            RUTVI GAUTAMI • SOFTWARE &amp; AI •{" "}
           </textPath>
         </text>
       </svg>
@@ -314,7 +314,7 @@ export default function App() {
                   exit={{ y: -8, opacity: 0 }}
                   transition={{ duration: 0.35 }}
                 >
-                  Built by Her · {HERO_SUBROLES[roleIdx]}
+                  Open to {HERO_SUBROLES[roleIdx]} Roles
                 </motion.span>
               </AnimatePresence>
             </motion.div>
@@ -426,7 +426,7 @@ export default function App() {
             style={{ x: scrollRibbonLeft }}
             className="whitespace-nowrap font-display font-extrabold text-4xl sm:text-6xl uppercase tracking-tight stroke-text-faint"
           >
-            SOFTWARE ENGINEER · WOMEN LEAD IN TECH · ML &amp; AI ARCHITECT · DATA ANALYST · CODE LIKE HER · SOFTWARE ENGINEER · WOMEN LEAD IN TECH ·
+            SOFTWARE ENGINEER · FULL-STACK SYSTEMS · ML &amp; AI ARCHITECT · DATA ANALYST · SOFTWARE ENGINEER · FULL-STACK SYSTEMS ·
           </motion.div>
           <motion.div
             style={{ x: scrollRibbonRight }}
