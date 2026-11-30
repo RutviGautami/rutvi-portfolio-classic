@@ -39,6 +39,7 @@ export const PROJECTS = [
     badge: "ASP.NET Core 10 + React 18",
     accentChip: "text-[#ffb3d9] border-[#ff5ca8]/35 bg-[#ff4da6]/10",
     repoUrl: "https://github.com/RutviGautami/SPMS-FullStack",
+    liveUrl: "https://rutvigautami.github.io/SPMS-FullStack/",
     stack: ["C#", "ASP.NET Core 10", "EF Core", "SQL Server", "JWT + Refresh Tokens", "FluentValidation", "React 18", "Tailwind CSS", "Recharts"],
     summary:
       "Full-stack academic project and task portal backed by 12 RESTful ASP.NET Core controllers, SQL Server, JWT refresh-token rotation, and role-based analytics dashboards.",
@@ -58,6 +59,7 @@ export const PROJECTS = [
     badge: "91.34% SVM Accuracy",
     accentChip: "text-[#f0abfc] border-[#c084fc]/35 bg-[#a855f7]/10",
     repoUrl: "https://github.com/RutviGautami/BeatSync-AI",
+    liveUrl: "https://rutvigautami.github.io/BeatSync-AI/",
     stack: ["Python", "FastAPI", "Scikit-learn", "Librosa", "NumPy", "React 19", "Framer Motion", "Web Audio API"],
     summary:
       "End-to-end machine learning audio classifier trained on 57 spectral features across 10 GTZAN genres, benchmarking 7 models and serving real-time inference via FastAPI.",
@@ -156,6 +158,7 @@ export const PROJECTS = [
     badge: "Express.js + React + SQL",
     accentChip: "text-[#a5b4fc] border-[#818cf8]/35 bg-[#6366f1]/10",
     repoUrl: "https://github.com/RutviGautami/SMMS-FullStack",
+    liveUrl: "https://rutvigautami.github.io/SMMS-FullStack/",
     stack: ["React", "React Router", "Bootstrap 5", "Node.js", "Express.js", "PostgreSQL / SQL"],
     summary:
       "Multi-role Admin, Mentor, and Student portal for mentor allocation, CSV bulk student import, session scheduling, bidirectional feedback, and CSV/PDF reporting.",
