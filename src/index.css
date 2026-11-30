@@ -31,13 +31,24 @@
   }
 }
 
-/* Vibrant midnight violet studio backdrop */
+/* Vibrant midnight violet studio backdrop with slow ambient drift */
+@keyframes ambientPulse {
+  0%, 100% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 2% -2%;
+  }
+}
+
 .studio-backdrop {
   background:
-    radial-gradient(ellipse 68% 50% at 18% 12%, rgba(255, 77, 166, 0.14) 0%, transparent 65%),
-    radial-gradient(ellipse 58% 48% at 86% 24%, rgba(255, 122, 89, 0.11) 0%, transparent 65%),
-    radial-gradient(ellipse 65% 55% at 50% 88%, rgba(168, 85, 247, 0.13) 0%, transparent 70%),
+    radial-gradient(ellipse 68% 50% at 18% 12%, rgba(255, 77, 166, 0.15) 0%, transparent 65%),
+    radial-gradient(ellipse 58% 48% at 86% 24%, rgba(255, 122, 89, 0.12) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 55% at 50% 88%, rgba(168, 85, 247, 0.14) 0%, transparent 70%),
     #0c0617;
+  background-size: 106% 106%;
+  animation: ambientPulse 14s ease-in-out infinite;
 }
 
 /* Restrained editorial glass card */

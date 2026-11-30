@@ -28,9 +28,14 @@ import MagneticButton from "./components/MagneticButton";
 import ScrollSnapRail from "./components/ScrollSnapRail";
 import ProjectModal from "./components/ProjectModal";
 import CommandPalette from "./components/CommandPalette";
+import {
+  AnimatedStatValue,
+  easeExpo,
+  MaskedReveal,
+  MotionTiltCard
+} from "./components/MotionPrimitives";
 import { EXPERIENCE, PROFILE, PROJECTS, SKILLS, STATS, TARGET_ROLES } from "./data/portfolioData";
 
-const easeExpo = [0.16, 1, 0.3, 1];
 const HERO_ROLES = [
   "Software Engineer",
   "Full-Stack Developer",
@@ -84,54 +89,78 @@ export default function App() {
       {/* Top Scroll Progress Bar */}
       <motion.div
         style={{ scaleX }}
-        className="fixed top-0 left-0 right-0 h-[3px] origin-left z-50 bg-gradient-to-r from-[#ff4da6] via-[#ff7a59] to-[#c084fc]"
+        className="fixed top-0 left-0 right-0 h-[3px] origin-left z-50 bg-gradient-to-r from-[#ff4da6] via-[#ff7a59] to-[#c084fc] shadow-[0_0_14px_rgba(255,77,166,0.7)]"
       />
 
       {/* Sticky Glass Navbar */}
-      <header className="fixed top-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-6xl nav-glass rounded-full px-5 py-2.5 flex items-center justify-between shadow-2xl">
-        <a href="#top" className="flex items-center gap-2.5 group">
-          <span className="w-8 h-8 rounded-full bg-gradient-to-br from-[#ff4da6] to-[#ff7a59] flex items-center justify-center font-display font-bold text-white text-xs shadow-lg shadow-pink-500/25 group-hover:rotate-12 transition-transform">
+      <motion.header
+        initial={{ y: -36, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.75, ease: easeExpo }}
+        className="fixed top-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-6xl nav-glass rounded-full px-5 py-2.5 flex items-center justify-between shadow-2xl"
+      >
+        <motion.a
+          href="#top"
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          className="flex items-center gap-2.5 group"
+        >
+          <motion.span
+            whileHover={{ rotate: 180 }}
+            transition={{ type: "spring", stiffness: 260, damping: 16 }}
+            className="w-8 h-8 rounded-full bg-gradient-to-br from-[#ff4da6] to-[#ff7a59] flex items-center justify-center font-display font-bold text-white text-xs shadow-lg shadow-pink-500/25"
+          >
             RG
-          </span>
+          </motion.span>
           <span className="font-display font-bold text-sm sm:text-base tracking-tight text-white">
             Rutvi <span className="font-editorial italic font-semibold text-[#ff8ac6]">Gautami</span>
           </span>
-        </a>
+        </motion.a>
 
         <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-pink-100/80">
-          <a href="#roles" className="hover:text-[#ff78bc] transition">
-            Tracks
-          </a>
-          <a href="#projects" className="hover:text-[#ff78bc] transition">
-            Projects
-          </a>
-          <a href="#experience" className="hover:text-[#ff78bc] transition">
-            Experience
-          </a>
-          <a href="#contact" className="hover:text-[#ff78bc] transition">
-            Contact
-          </a>
+          {[
+            { href: "#roles", label: "Tracks" },
+            { href: "#projects", label: "Projects" },
+            { href: "#experience", label: "Experience" },
+            { href: "#contact", label: "Contact" }
+          ].map((link) => (
+            <motion.a
+              key={link.href}
+              href={link.href}
+              whileHover={{ y: -2, color: "#ff78bc" }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ type: "spring", stiffness: 360, damping: 20 }}
+              className="relative py-1 group"
+            >
+              {link.label}
+              <span className="absolute left-0 right-0 bottom-0 h-[1.5px] scale-x-0 group-hover:scale-x-100 transition-transform origin-left bg-gradient-to-r from-[#ff4da6] to-[#ff7a59]" />
+            </motion.a>
+          ))}
         </nav>
 
         <div className="flex items-center gap-2">
-          <button
+          <motion.button
             type="button"
             onClick={() => setPaletteOpen(true)}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
             className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-pink-300/20 text-xs text-pink-100 hover:border-[#ff4da6] cursor-pointer transition"
             title="Quick Jump (Ctrl+K)"
           >
             <Search className="w-3.5 h-3.5 text-[#ff78bc]" />
             <span className="font-mono text-[11px] text-pink-200/70">Ctrl+K</span>
-          </button>
-          <a
+          </motion.button>
+          <motion.a
             href={PROFILE.github}
             target="_blank"
             rel="noreferrer"
+            whileHover={{ scale: 1.1, rotate: 6 }}
+            whileTap={{ scale: 0.92 }}
             aria-label="GitHub"
             className="p-2 rounded-full bg-white/5 border border-pink-300/20 text-pink-100 hover:text-white hover:border-[#ff4da6] transition"
           >
             <Github className="w-4 h-4" />
-          </a>
+          </motion.a>
           <MagneticButton
             href="#contact"
             className="px-4 py-2 rounded-full bg-gradient-to-r from-[#ff4da6] to-[#ff7a59] text-white font-bold text-xs shadow-lg shadow-pink-500/20"
@@ -139,7 +168,7 @@ export default function App() {
             Hire / Connect
           </MagneticButton>
         </div>
-      </header>
+      </motion.header>
 
       <ScrollSnapRail />
 
@@ -151,7 +180,13 @@ export default function App() {
         >
           <div className="grid lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full glass-card text-xs tracking-wide">
+              <motion.div
+                initial={{ opacity: 0, y: 16, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.65, delay: 0.08, ease: easeExpo }}
+                whileHover={{ scale: 1.03 }}
+                className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full glass-card text-xs tracking-wide"
+              >
                 <span className="w-2 h-2 rounded-full bg-[#ff4da6] animate-pulse" />
                 <span className="font-mono text-pink-200/75">B.Tech CSE '28 · </span>
                 <AnimatePresence mode="wait">
@@ -166,34 +201,46 @@ export default function App() {
                     {HERO_ROLES[roleCycleIdx]}
                   </motion.span>
                 </AnimatePresence>
-              </div>
+              </motion.div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-[3.75rem] font-display font-bold leading-[1.06] tracking-tight text-white">
-                Engineering{" "}
-                <span className="font-editorial italic font-semibold text-gradient pr-1">
-                  Scalable Systems,
-                </span>
+                <MaskedReveal delay={0.14}>Engineering </MaskedReveal>
+                <MaskedReveal delay={0.22}>
+                  <span className="font-editorial italic font-semibold text-gradient pr-1">
+                    Scalable Systems,
+                  </span>
+                </MaskedReveal>
                 <br className="hidden sm:block" />
-                ML Models &amp; Data Analytics.
+                <MaskedReveal delay={0.3}>ML Models &amp; Data Analytics.</MaskedReveal>
               </h1>
 
-              <p className="text-pink-100/80 text-base sm:text-lg leading-relaxed max-w-xl">
+              <motion.p
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.75, delay: 0.36, ease: easeExpo }}
+                className="text-pink-100/80 text-base sm:text-lg leading-relaxed max-w-xl"
+              >
                 I'm <strong className="text-white">Rutvi Gautami</strong> — Computer Science undergraduate at
                 Darshan University (<span className="text-[#ff78bc] font-bold">8.64 CGPA</span>) and Teaching Assistant for T-SQL &amp; Data Structures. I build ASP.NET Core / React platforms, 91.34%-accurate ML pipelines, and SQL/SciPy analytics.
-              </p>
+              </motion.p>
 
-              <div className="flex flex-wrap items-center gap-3.5 pt-1">
+              <motion.div
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.75, delay: 0.44, ease: easeExpo }}
+                className="flex flex-wrap items-center gap-3.5 pt-1"
+              >
                 <MagneticButton
                   href="#projects"
                   className="px-6 py-3.5 rounded-full bg-gradient-to-r from-[#ff4da6] to-[#ff7a59] text-white font-bold text-sm shadow-xl shadow-pink-500/25"
                 >
-                  Explore 8 Projects <ArrowUpRight className="w-4 h-4" />
+                  Explore 8 Projects <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </MagneticButton>
                 <MagneticButton
                   href="#roles"
                   className="px-6 py-3.5 rounded-full glass-card text-white font-semibold text-sm"
                 >
-                  Role Fit Matrix <ArrowRight className="w-4 h-4 text-[#ff78bc]" />
+                  Role Fit Matrix <ArrowRight className="w-4 h-4 text-[#ff78bc] transition-transform group-hover:translate-x-0.5" />
                 </MagneticButton>
                 <MagneticButton
                   href={PROFILE.techfestDrive}
@@ -201,40 +248,62 @@ export default function App() {
                   rel="noreferrer"
                   className="px-5 py-3.5 rounded-full glass-card text-white font-semibold text-sm"
                 >
-                  <Sparkles className="w-4 h-4 text-[#ff8a5c]" /> TechFest Drive
+                  <Sparkles className="w-4 h-4 text-[#ff8a5c] transition-transform group-hover:rotate-12" /> TechFest Drive
                 </MagneticButton>
-              </div>
+              </motion.div>
 
-              {/* Concise Metrics Strip */}
+              {/* Animated Metrics Strip with Count-Up */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
-                {STATS.map((st) => (
-                  <div key={st.label} className="glass-card rounded-2xl p-4 text-center sm:text-left">
+                {STATS.map((st, idx) => (
+                  <MotionTiltCard
+                    key={st.label}
+                    delay={0.5 + idx * 0.07}
+                    className="rounded-2xl p-4 text-center sm:text-left"
+                  >
                     <div className={`text-xl sm:text-2xl font-display font-bold ${st.accent}`}>
-                      {st.value}
+                      <AnimatedStatValue rawValue={st.value} />
                     </div>
                     <div className="text-[11px] text-pink-200/70 mt-0.5">{st.label}</div>
-                  </div>
+                  </MotionTiltCard>
                 ))}
               </div>
             </div>
 
-            <div className="lg:col-span-5 flex flex-col items-center justify-center">
-              <div className="animate-float-slow">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.88, rotate: -4 }}
+              animate={{ opacity: 1, scale: 1, rotate: 0 }}
+              transition={{ duration: 1.0, delay: 0.2, ease: easeExpo }}
+              className="lg:col-span-5 flex flex-col items-center justify-center"
+            >
+              <motion.div
+                whileHover={{ scale: 1.04 }}
+                transition={{ type: "spring", stiffness: 200, damping: 18 }}
+                className="animate-float-slow"
+              >
                 <Hero3DCore />
-              </div>
-              <div className="glass-card rounded-full px-4 py-1.5 text-xs text-pink-200/80 -mt-2">
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.75, duration: 0.6 }}
+                whileHover={{ scale: 1.05 }}
+                className="glass-card rounded-full px-4 py-1.5 text-xs text-pink-200/80 -mt-2"
+              >
                 Full-Stack · AI/ML · SQL &amp; Analytics
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
           </div>
 
-          <a
+          <motion.a
             href="#roles"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.85, y: [0, 6, 0] }}
+            transition={{ opacity: { delay: 0.9 }, y: { duration: 2.1, repeat: Infinity, ease: "easeInOut" } }}
             className="mt-8 self-center inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-pink-200/65 hover:text-[#ff78bc] transition"
           >
             <span>Scroll Chapters</span>
-            <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
-          </a>
+            <ArrowDown className="w-3.5 h-3.5" />
+          </motion.a>
         </section>
 
         {/* CHAPTER 02: ENGINEERING TRACKS / ROLE FIT MATRIX */}
@@ -243,27 +312,49 @@ export default function App() {
           className="snap-chapter min-h-screen flex flex-col justify-center py-20 space-y-8"
         >
           <div className="space-y-2">
-            <span className="text-xs uppercase tracking-[0.26em] text-[#ff78bc] font-bold">
+            <motion.span
+              initial={{ opacity: 0, x: -16 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.55, ease: easeExpo }}
+              className="inline-block text-xs uppercase tracking-[0.26em] text-[#ff78bc] font-bold"
+            >
               02 · Career Versatility
-            </span>
+            </motion.span>
             <h2 className="text-3xl sm:text-5xl font-display font-bold text-white">
-              Target{" "}
-              <span className="font-editorial italic font-semibold text-gradient">
-                Engineering Tracks
-              </span>
+              <MaskedReveal>Target </MaskedReveal>
+              <MaskedReveal delay={0.08}>
+                <span className="font-editorial italic font-semibold text-gradient">
+                  Engineering Tracks
+                </span>
+              </MaskedReveal>
             </h2>
-            <p className="text-sm sm:text-base text-pink-100/75 max-w-2xl">
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.6, delay: 0.14, ease: easeExpo }}
+              className="text-sm sm:text-base text-pink-100/75 max-w-2xl"
+            >
               Select a role focus to inspect relevant proof points, metrics, and production tools.
-            </p>
+            </motion.p>
           </div>
 
-          <div className="flex flex-wrap gap-2 glass-card p-2 rounded-full w-fit max-w-full">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.6, delay: 0.18, ease: easeExpo }}
+            className="flex flex-wrap gap-2 glass-card p-2 rounded-full w-fit max-w-full"
+          >
             {TARGET_ROLES.map((r) => {
               const selected = r.id === activeRoleId;
               return (
-                <button
+                <motion.button
                   key={r.id}
                   type="button"
+                  whileHover={{ scale: 1.04 }}
+                  whileTap={{ scale: 0.95 }}
                   onClick={() => setActiveRoleId(r.id)}
                   className={`relative px-4 py-2 rounded-full text-xs sm:text-sm font-bold cursor-pointer transition ${
                     selected ? "text-[#140620]" : "text-pink-100/80 hover:text-white"
@@ -277,61 +368,74 @@ export default function App() {
                     />
                   )}
                   <span className="relative z-10">{r.label}</span>
-                </button>
+                </motion.button>
               );
             })}
-          </div>
+          </motion.div>
 
           <AnimatePresence mode="wait">
             <motion.div
               key={activeRole.id}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.28, ease: easeExpo }}
-              className="glass-card rounded-3xl p-7 sm:p-10 grid lg:grid-cols-12 gap-8 items-start"
+              initial={{ opacity: 0, y: 18, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -12, scale: 0.985 }}
+              transition={{ duration: 0.34, ease: easeExpo }}
             >
-              <div className="lg:col-span-7 space-y-5">
-                <div className="text-xs font-mono uppercase tracking-[0.2em] text-[#ff8a5c]">
-                  {activeRole.code}
-                </div>
-                <h3 className="text-2xl sm:text-3xl font-display font-bold text-white leading-snug">
-                  {activeRole.headline}
-                </h3>
-                <p className="text-sm sm:text-base text-pink-50/85 leading-relaxed">
-                  {activeRole.pitch}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {activeRole.tools.map((tool) => (
-                    <span
-                      key={tool}
-                      className="text-xs px-3 py-1 rounded-full bg-white/5 border border-pink-300/20 text-pink-100"
+              <MotionTiltCard disableTilt className="rounded-3xl p-7 sm:p-10">
+                <div className="grid lg:grid-cols-12 gap-8 items-start">
+                  <div className="lg:col-span-7 space-y-5">
+                    <div className="text-xs font-mono uppercase tracking-[0.2em] text-[#ff8a5c]">
+                      {activeRole.code}
+                    </div>
+                    <h3 className="text-2xl sm:text-3xl font-display font-bold text-white leading-snug">
+                      {activeRole.headline}
+                    </h3>
+                    <p className="text-sm sm:text-base text-pink-50/85 leading-relaxed">
+                      {activeRole.pitch}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {activeRole.tools.map((tool, i) => (
+                        <motion.span
+                          key={tool}
+                          initial={{ opacity: 0, scale: 0.9 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={{ delay: i * 0.04, duration: 0.25 }}
+                          whileHover={{ y: -2, scale: 1.06, borderColor: "rgba(255,77,166,0.5)" }}
+                          className="text-xs px-3 py-1 rounded-full bg-white/5 border border-pink-300/20 text-pink-100"
+                        >
+                          {tool}
+                        </motion.span>
+                      ))}
+                    </div>
+                    <MagneticButton
+                      onClick={() => jumpToProjectsWithCategory(activeRole.matchingCategory)}
+                      className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#ff4da6] to-[#ff7a59] text-white text-xs font-bold cursor-pointer"
                     >
-                      {tool}
-                    </span>
-                  ))}
-                </div>
-                <MagneticButton
-                  onClick={() => jumpToProjectsWithCategory(activeRole.matchingCategory)}
-                  className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#ff4da6] to-[#ff7a59] text-white text-xs font-bold cursor-pointer"
-                >
-                  Filter {activeRole.matchingCategory} Projects <ArrowRight className="w-3.5 h-3.5" />
-                </MagneticButton>
-              </div>
+                      Filter {activeRole.matchingCategory} Projects <ArrowRight className="w-3.5 h-3.5" />
+                    </MagneticButton>
+                  </div>
 
-              <div className="lg:col-span-5 rounded-2xl bg-[#110822]/90 border border-pink-300/20 p-6 space-y-4">
-                <div className="text-xs uppercase tracking-[0.2em] text-[#ff78bc] font-bold">
-                  Verified Proof &amp; Metrics
+                  <div className="lg:col-span-5 rounded-2xl bg-[#110822]/90 border border-pink-300/20 p-6 space-y-4">
+                    <div className="text-xs uppercase tracking-[0.2em] text-[#ff78bc] font-bold">
+                      Verified Proof &amp; Metrics
+                    </div>
+                    <ul className="space-y-3.5">
+                      {activeRole.proofPoints.map((pt, i) => (
+                        <motion.li
+                          key={i}
+                          initial={{ opacity: 0, x: 12 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 0.08 + i * 0.08, duration: 0.35, ease: easeExpo }}
+                          className="flex items-start gap-3 text-sm text-pink-50/90 leading-relaxed"
+                        >
+                          <CheckCircle2 className="w-4 h-4 text-[#ff4da6] shrink-0 mt-1" />
+                          <span>{pt}</span>
+                        </motion.li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
-                <ul className="space-y-3.5">
-                  {activeRole.proofPoints.map((pt, i) => (
-                    <li key={i} className="flex items-start gap-3 text-sm text-pink-50/90 leading-relaxed">
-                      <CheckCircle2 className="w-4 h-4 text-[#ff4da6] shrink-0 mt-1" />
-                      <span>{pt}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              </MotionTiltCard>
             </motion.div>
           </AnimatePresence>
         </section>
@@ -343,25 +447,41 @@ export default function App() {
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-2">
-              <span className="text-xs uppercase tracking-[0.26em] text-[#ff78bc] font-bold">
+              <motion.span
+                initial={{ opacity: 0, x: -16 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{ duration: 0.55, ease: easeExpo }}
+                className="inline-block text-xs uppercase tracking-[0.26em] text-[#ff78bc] font-bold"
+              >
                 03 · Selected Works ({visibleProjects.length})
-              </span>
+              </motion.span>
               <h2 className="text-3xl sm:text-5xl font-display font-bold text-white">
-                Featured{" "}
-                <span className="font-editorial italic font-semibold text-gradient">
-                  Projects
-                </span>
+                <MaskedReveal>Featured </MaskedReveal>
+                <MaskedReveal delay={0.08}>
+                  <span className="font-editorial italic font-semibold text-gradient">
+                    Projects
+                  </span>
+                </MaskedReveal>
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.55, ease: easeExpo }}
+              className="flex flex-wrap items-center gap-2"
+            >
               <div className="flex flex-wrap gap-1.5 glass-card p-1.5 rounded-full">
                 {categories.map((cat) => {
                   const active = filter === cat;
                   return (
-                    <button
+                    <motion.button
                       key={cat}
                       type="button"
+                      whileHover={{ scale: 1.04 }}
+                      whileTap={{ scale: 0.95 }}
                       onClick={() => {
                         setFilter(cat);
                         setHoveredIdx(0);
@@ -378,191 +498,238 @@ export default function App() {
                         />
                       )}
                       <span className="relative z-10">{cat}</span>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
 
               <div className="flex items-center gap-1 glass-card p-1 rounded-full">
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.94 }}
                   onClick={() => setProjectView("grid")}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition ${
                     projectView === "grid" ? "bg-pink-500/25 text-white" : "text-pink-200/70"
                   }`}
                 >
                   <LayoutGrid className="w-3.5 h-3.5" /> Cards
-                </button>
-                <button
+                </motion.button>
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.94 }}
                   onClick={() => setProjectView("index")}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition ${
                     projectView === "index" ? "bg-pink-500/25 text-white" : "text-pink-200/70"
                   }`}
                 >
                   <List className="w-3.5 h-3.5" /> Index
-                </button>
+                </motion.button>
               </div>
-            </div>
+            </motion.div>
           </div>
 
-          {projectView === "grid" ? (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {visibleProjects.map((proj) => (
-                <div
-                  key={proj.id}
-                  onClick={() => setSelectedProject(proj)}
-                  className="glass-card rounded-3xl p-6 cursor-pointer flex flex-col justify-between gap-5 group"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`text-[11px] font-semibold px-3 py-1 rounded-full border ${proj.accentChip}`}
-                      >
-                        {proj.badge}
-                      </span>
-                      <span className="text-xs font-mono text-pink-200/55">{proj.code}</span>
-                    </div>
-
-                    <div>
-                      <h3 className="text-lg font-display font-bold text-white group-hover:text-[#ff8ac6] transition">
-                        {proj.title}
-                      </h3>
-                      <p className="text-xs text-pink-200/70 mt-0.5">{proj.subtitle}</p>
-                    </div>
-
-                    <p className="text-sm text-pink-50/85 leading-relaxed">{proj.summary}</p>
-                  </div>
-
-                  <div className="space-y-3 pt-3 border-t border-pink-300/15">
-                    <div className="flex flex-wrap gap-1.5">
-                      {proj.stack.slice(0, 4).map((t) => (
-                        <span
-                          key={t}
-                          className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/5 text-pink-100/90"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs font-semibold pt-1">
-                      <span className="text-[#ff8a5c] inline-flex items-center gap-1">
-                        Case Study <ArrowUpRight className="w-3.5 h-3.5" />
-                      </span>
-                      <div className="flex items-center gap-3" onClick={(e) => e.stopPropagation()}>
-                        {proj.liveUrl && (
-                          <a
-                            href={proj.liveUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-pink-100 hover:text-[#ff78bc] inline-flex items-center gap-1"
+          <AnimatePresence mode="wait">
+            {projectView === "grid" ? (
+              <motion.div
+                key={`grid-${filter}`}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.3, ease: easeExpo }}
+                className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
+              >
+                {visibleProjects.map((proj, idx) => (
+                  <MotionTiltCard
+                    key={proj.id}
+                    delay={idx * 0.06}
+                    onClick={() => setSelectedProject(proj)}
+                    className="rounded-3xl p-6 cursor-pointer group h-full"
+                  >
+                    <div className="h-full flex flex-col justify-between gap-5">
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <motion.span
+                            whileHover={{ scale: 1.05 }}
+                            className={`text-[11px] font-semibold px-3 py-1 rounded-full border ${proj.accentChip}`}
                           >
-                            Live <ExternalLink className="w-3 h-3" />
-                          </a>
-                        )}
-                        {proj.repoUrl && (
-                          <a
-                            href={proj.repoUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-pink-100 hover:text-[#ff78bc] inline-flex items-center gap-1"
-                          >
-                            Code <Github className="w-3 h-3" />
-                          </a>
-                        )}
+                            {proj.badge}
+                          </motion.span>
+                          <span className="text-xs font-mono text-pink-200/55">{proj.code}</span>
+                        </div>
+
+                        <div>
+                          <h3 className="text-lg font-display font-bold text-white group-hover:text-[#ff8ac6] transition-colors">
+                            {proj.title}
+                          </h3>
+                          <p className="text-xs text-pink-200/70 mt-0.5">{proj.subtitle}</p>
+                        </div>
+
+                        <p className="text-sm text-pink-50/85 leading-relaxed">{proj.summary}</p>
                       </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            activePreview && (
-              <div className="grid lg:grid-cols-12 gap-8 items-start">
-                <div className="lg:col-span-7 divide-y divide-pink-300/15 border-y border-pink-300/15">
-                  {visibleProjects.map((proj, idx) => {
-                    const isActive = proj.id === activePreview.id;
-                    return (
-                      <div
-                        key={proj.id}
-                        onMouseEnter={() => setHoveredIdx(idx)}
-                        onClick={() => setSelectedProject(proj)}
-                        className={`flex items-center justify-between gap-4 py-4 px-3 rounded-xl cursor-pointer transition-colors ${
-                          isActive ? "bg-pink-500/12" : "hover:bg-white/[0.03]"
-                        }`}
-                      >
-                        <div className="flex items-center gap-4 min-w-0">
-                          <span
-                            className={`text-xs font-mono font-bold ${
-                              isActive ? "text-[#ff4da6]" : "text-pink-200/45"
-                            }`}
-                          >
-                            {proj.code}
+
+                      <div className="space-y-3 pt-3 border-t border-pink-300/15">
+                        <div className="flex flex-wrap gap-1.5">
+                          {proj.stack.slice(0, 4).map((t) => (
+                            <motion.span
+                              key={t}
+                              whileHover={{ y: -2, scale: 1.05 }}
+                              className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/5 text-pink-100/90"
+                            >
+                              {t}
+                            </motion.span>
+                          ))}
+                        </div>
+
+                        <div className="flex items-center justify-between text-xs font-semibold pt-1">
+                          <span className="text-[#ff8a5c] inline-flex items-center gap-1">
+                            Case Study{" "}
+                            <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                           </span>
-                          <div className="min-w-0">
-                            <h3 className="font-display font-bold text-base sm:text-lg text-white truncate">
-                              {proj.title}
-                            </h3>
-                            <p className="text-xs text-pink-200/70 truncate">
-                              {proj.category} · {proj.subtitle}
-                            </p>
+                          <div className="flex items-center gap-3" onClick={(e) => e.stopPropagation()}>
+                            {proj.liveUrl && (
+                              <motion.a
+                                href={proj.liveUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                whileHover={{ scale: 1.08 }}
+                                className="text-pink-100 hover:text-[#ff78bc] inline-flex items-center gap-1"
+                              >
+                                Live <ExternalLink className="w-3 h-3" />
+                              </motion.a>
+                            )}
+                            {proj.repoUrl && (
+                              <motion.a
+                                href={proj.repoUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                whileHover={{ scale: 1.08 }}
+                                className="text-pink-100 hover:text-[#ff78bc] inline-flex items-center gap-1"
+                              >
+                                Code <Github className="w-3 h-3" />
+                              </motion.a>
+                            )}
                           </div>
                         </div>
-                        <ArrowUpRight
-                          className={`w-4 h-4 shrink-0 ${
-                            isActive ? "text-[#ff8a5c]" : "text-pink-200/45"
+                      </div>
+                    </div>
+                  </MotionTiltCard>
+                ))}
+              </motion.div>
+            ) : (
+              activePreview && (
+                <motion.div
+                  key={`index-${filter}`}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.3, ease: easeExpo }}
+                  className="grid lg:grid-cols-12 gap-8 items-start"
+                >
+                  <div className="lg:col-span-7 divide-y divide-pink-300/15 border-y border-pink-300/15">
+                    {visibleProjects.map((proj, idx) => {
+                      const isActive = proj.id === activePreview.id;
+                      return (
+                        <motion.div
+                          key={proj.id}
+                          initial={{ opacity: 0, x: -16 }}
+                          whileInView={{ opacity: 1, x: 0 }}
+                          viewport={{ once: true, amount: 0.1 }}
+                          transition={{ duration: 0.4, delay: idx * 0.04, ease: easeExpo }}
+                          whileHover={{ x: 6 }}
+                          onMouseEnter={() => setHoveredIdx(idx)}
+                          onClick={() => setSelectedProject(proj)}
+                          className={`relative flex items-center justify-between gap-4 py-4 px-3 rounded-xl cursor-pointer transition-colors ${
+                            isActive ? "" : "hover:bg-white/[0.03]"
                           }`}
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div className="lg:col-span-5 lg:sticky lg:top-24">
-                  <div className="glass-card rounded-3xl p-6 space-y-4">
-                    <span
-                      className={`inline-block text-[11px] font-semibold px-3 py-1 rounded-full border ${activePreview.accentChip}`}
-                    >
-                      {activePreview.badge}
-                    </span>
-                    <h3 className="text-xl font-display font-bold text-white">
-                      {activePreview.title}
-                    </h3>
-                    <p className="text-sm text-pink-50/85 leading-relaxed">
-                      {activePreview.summary}
-                    </p>
-                    <div className="rounded-2xl bg-[#110822]/90 border border-pink-400/20 p-3.5 space-y-1">
-                      <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#ff8a5c]">
-                        <Layers className="w-3.5 h-3.5" /> Architecture Flow
-                      </div>
-                      <p className="text-xs font-mono text-pink-100/85">
-                        {activePreview.architecture}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap gap-2.5 pt-1">
-                      <MagneticButton
-                        onClick={() => setSelectedProject(activePreview)}
-                        className="px-4 py-2 rounded-full bg-gradient-to-r from-[#ff4da6] to-[#ff7a59] text-white font-bold text-xs cursor-pointer"
-                      >
-                        Full Details <ArrowUpRight className="w-3.5 h-3.5" />
-                      </MagneticButton>
-                      {activePreview.liveUrl && (
-                        <MagneticButton
-                          href={activePreview.liveUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="px-4 py-2 rounded-full glass-card text-white font-semibold text-xs"
                         >
-                          Live Demo <ExternalLink className="w-3.5 h-3.5 text-[#ff8a5c]" />
-                        </MagneticButton>
-                      )}
-                    </div>
+                          {isActive && (
+                            <motion.span
+                              layoutId="activeProjRow"
+                              transition={{ type: "spring", stiffness: 350, damping: 30 }}
+                              className="absolute inset-0 rounded-xl bg-pink-500/12 pointer-events-none"
+                            />
+                          )}
+                          <div className="relative z-10 flex items-center gap-4 min-w-0">
+                            <span
+                              className={`text-xs font-mono font-bold ${
+                                isActive ? "text-[#ff4da6]" : "text-pink-200/45"
+                              }`}
+                            >
+                              {proj.code}
+                            </span>
+                            <div className="min-w-0">
+                              <h3 className="font-display font-bold text-base sm:text-lg text-white truncate">
+                                {proj.title}
+                              </h3>
+                              <p className="text-xs text-pink-200/70 truncate">
+                                {proj.category} · {proj.subtitle}
+                              </p>
+                            </div>
+                          </div>
+                          <ArrowUpRight
+                            className={`relative z-10 w-4 h-4 shrink-0 transition-transform ${
+                              isActive ? "text-[#ff8a5c] translate-x-0.5 -translate-y-0.5" : "text-pink-200/45"
+                            }`}
+                          />
+                        </motion.div>
+                      );
+                    })}
                   </div>
-                </div>
-              </div>
-            )
-          )}
+
+                  <div className="lg:col-span-5 lg:sticky lg:top-24">
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={activePreview.id}
+                        initial={{ opacity: 0, y: 12, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -10, scale: 0.98 }}
+                        transition={{ duration: 0.25, ease: easeExpo }}
+                        className="glass-card rounded-3xl p-6 space-y-4"
+                      >
+                        <span
+                          className={`inline-block text-[11px] font-semibold px-3 py-1 rounded-full border ${activePreview.accentChip}`}
+                        >
+                          {activePreview.badge}
+                        </span>
+                        <h3 className="text-xl font-display font-bold text-white">
+                          {activePreview.title}
+                        </h3>
+                        <p className="text-sm text-pink-50/85 leading-relaxed">
+                          {activePreview.summary}
+                        </p>
+                        <div className="rounded-2xl bg-[#110822]/90 border border-pink-400/20 p-3.5 space-y-1">
+                          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#ff8a5c]">
+                            <Layers className="w-3.5 h-3.5" /> Architecture Flow
+                          </div>
+                          <p className="text-xs font-mono text-pink-100/85">
+                            {activePreview.architecture}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2.5 pt-1">
+                          <MagneticButton
+                            onClick={() => setSelectedProject(activePreview)}
+                            className="px-4 py-2 rounded-full bg-gradient-to-r from-[#ff4da6] to-[#ff7a59] text-white font-bold text-xs cursor-pointer"
+                          >
+                            Full Details <ArrowUpRight className="w-3.5 h-3.5" />
+                          </MagneticButton>
+                          {activePreview.liveUrl && (
+                            <MagneticButton
+                              href={activePreview.liveUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="px-4 py-2 rounded-full glass-card text-white font-semibold text-xs"
+                            >
+                              Live Demo <ExternalLink className="w-3.5 h-3.5 text-[#ff8a5c]" />
+                            </MagneticButton>
+                          )}
+                        </div>
+                      </motion.div>
+                    </AnimatePresence>
+                  </div>
+                </motion.div>
+              )
+            )}
+          </AnimatePresence>
         </section>
 
         {/* CHAPTER 04: EXPERIENCE, EDUCATION & TECHNICAL SKILLS */}
@@ -571,19 +738,26 @@ export default function App() {
           className="snap-chapter min-h-screen flex flex-col justify-center py-20 space-y-10"
         >
           <div className="space-y-2">
-            <span className="text-xs uppercase tracking-[0.26em] text-[#ff78bc] font-bold">
+            <motion.span
+              initial={{ opacity: 0, x: -16 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.55, ease: easeExpo }}
+              className="inline-block text-xs uppercase tracking-[0.26em] text-[#ff78bc] font-bold"
+            >
               04 · Background &amp; Craft
-            </span>
+            </motion.span>
             <h2 className="text-3xl sm:text-5xl font-display font-bold text-white">
-              Experience, Education{" "}
-              <span className="font-editorial italic font-semibold text-gradient">&amp; Stack</span>
+              <MaskedReveal>Experience, Education </MaskedReveal>
+              <MaskedReveal delay={0.08}>
+                <span className="font-editorial italic font-semibold text-gradient">&amp; Stack</span>
+              </MaskedReveal>
             </h2>
           </div>
 
           <div className="grid lg:grid-cols-12 gap-7">
-            {/* Left: Experience + University + Competitive Coding */}
             <div className="lg:col-span-6 space-y-5">
-              <div className="glass-card rounded-3xl p-6 space-y-3">
+              <MotionTiltCard delay={0.05} className="rounded-3xl p-6 space-y-3">
                 <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-[#ff8a5c] font-bold">
                   <GraduationCap className="w-4 h-4" /> Education
                 </div>
@@ -594,27 +768,35 @@ export default function App() {
                 <p className="text-sm text-pink-100/80">
                   B.Tech in Computer Science &amp; Engineering (2024 – 2028) · Rajkot, Gujarat
                 </p>
-              </div>
+              </MotionTiltCard>
 
-              <div className="glass-card rounded-3xl p-6 space-y-5">
+              <MotionTiltCard delay={0.12} disableTilt className="rounded-3xl p-6 space-y-5">
                 <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-[#ff78bc] font-bold">
                   <Briefcase className="w-4 h-4" /> Mentorship &amp; Leadership
                 </div>
                 {EXPERIENCE.map((exp, idx) => (
-                  <div key={idx} className="border-l-2 border-[#ff4da6]/45 pl-4 space-y-1">
+                  <motion.div
+                    key={idx}
+                    initial={{ opacity: 0, x: -14 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ delay: 0.1 + idx * 0.08, duration: 0.45, ease: easeExpo }}
+                    className="relative border-l-2 border-[#ff4da6]/45 pl-4 space-y-1"
+                  >
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#ff4da6] absolute -left-[6px] top-1.5 shadow-[0_0_8px_rgba(255,77,166,0.8)]" />
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <h4 className="font-display font-bold text-white text-base">{exp.role}</h4>
                       <span className="font-mono text-xs text-[#ff8a5c]">{exp.duration}</span>
                     </div>
                     <div className="text-xs text-pink-200/70">{exp.org}</div>
                     <p className="text-sm text-pink-50/85 leading-relaxed">{exp.points[0]}</p>
-                  </div>
+                  </motion.div>
                 ))}
-              </div>
+              </MotionTiltCard>
 
-              <div className="glass-card rounded-3xl p-6 space-y-3">
+              <MotionTiltCard delay={0.18} className="rounded-3xl p-6 space-y-3">
                 <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-[#5eead4] font-bold">
-                  <Trophy className="w-4 h-4" /> Problem Solving &amp; Profiles
+                  <Trophy className="w-4 h-4 animate-pulse" /> Problem Solving &amp; Profiles
                 </div>
                 <p className="text-sm text-pink-50/85">
                   1st Position in competitive HackerRank coding contest; regular DSA practice across LeetCode &amp; Codeforces.
@@ -626,39 +808,49 @@ export default function App() {
                     { label: "HackerRank", href: PROFILE.hackerrank },
                     { label: "GitHub", href: PROFILE.github }
                   ].map((item) => (
-                    <a
+                    <motion.a
                       key={item.label}
                       href={item.href}
                       target="_blank"
                       rel="noreferrer"
+                      whileHover={{ y: -2, scale: 1.06 }}
+                      whileTap={{ scale: 0.94 }}
                       className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 border border-pink-300/20 text-xs font-semibold text-pink-100 hover:border-[#ff4da6] hover:text-white transition"
                     >
                       <Code2 className="w-3.5 h-3.5 text-[#ff8a5c]" />
                       {item.label}
-                    </a>
+                    </motion.a>
                   ))}
                 </div>
-              </div>
+              </MotionTiltCard>
             </div>
 
-            {/* Right: Technical Skills Grid */}
             <div className="lg:col-span-6 grid sm:grid-cols-2 lg:grid-cols-1 gap-4">
-              {SKILLS.map((sg) => (
-                <div key={sg.group} className="glass-card rounded-3xl p-6 space-y-3">
+              {SKILLS.map((sg, gi) => (
+                <MotionTiltCard
+                  key={sg.group}
+                  delay={0.08 + gi * 0.08}
+                  className="rounded-3xl p-6 space-y-3"
+                >
                   <div className="text-xs uppercase tracking-[0.2em] text-[#ff78bc] font-bold">
                     {sg.group}
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {sg.items.map((skill) => (
-                      <span
+                    {sg.items.map((skill, si) => (
+                      <motion.span
                         key={skill}
-                        className="text-xs px-3 py-1 rounded-full bg-white/5 border border-pink-300/15 text-pink-50/90"
+                        initial={{ opacity: 0, scale: 0.88 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
+                        viewport={{ once: true, amount: 0.2 }}
+                        transition={{ delay: gi * 0.05 + si * 0.025, duration: 0.3 }}
+                        whileHover={{ y: -2, scale: 1.07, borderColor: "rgba(255,77,166,0.55)" }}
+                        className="text-xs px-3 py-1 rounded-full bg-white/5 border border-pink-300/15 text-pink-50/90 cursor-default"
                       >
                         {skill}
-                      </span>
+                      </motion.span>
                     ))}
                   </div>
-                </div>
+                </MotionTiltCard>
               ))}
             </div>
           </div>
@@ -666,51 +858,61 @@ export default function App() {
 
         {/* CHAPTER 05: CONTACT & FOOTER */}
         <section id="contact" className="snap-chapter py-20 space-y-8">
-          <div className="glass-card rounded-3xl p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-            <div className="space-y-3 max-w-xl">
-              <span className="text-xs uppercase tracking-[0.26em] text-[#ff78bc] font-bold">
-                05 · Connect
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-display font-bold text-white leading-tight">
-                Open for{" "}
-                <span className="font-editorial italic font-semibold text-gradient">
-                  Software, Full-Stack, ML &amp; Data
-                </span>{" "}
-                Internships
-              </h2>
-              <p className="text-sm text-pink-100/80 flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[#ff4da6]" /> {PROFILE.location} · {PROFILE.phone}
-              </p>
-            </div>
+          <MotionTiltCard className="rounded-3xl p-8 sm:p-12">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+              <div className="space-y-3 max-w-xl">
+                <span className="text-xs uppercase tracking-[0.26em] text-[#ff78bc] font-bold">
+                  05 · Connect
+                </span>
+                <h2 className="text-3xl sm:text-4xl font-display font-bold text-white leading-tight">
+                  <MaskedReveal>Open for </MaskedReveal>
+                  <MaskedReveal delay={0.06}>
+                    <span className="font-editorial italic font-semibold text-gradient">
+                      Software, Full-Stack, ML &amp; Data
+                    </span>
+                  </MaskedReveal>{" "}
+                  <MaskedReveal delay={0.12}>Internships</MaskedReveal>
+                </h2>
+                <p className="text-sm text-pink-100/80 flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-[#ff4da6] animate-bounce" /> {PROFILE.location} · {PROFILE.phone}
+                </p>
+              </div>
 
-            <div className="flex flex-wrap gap-3">
-              <MagneticButton
-                onClick={copyEmail}
-                className="px-5 py-3.5 rounded-full bg-gradient-to-r from-[#ff4da6] to-[#ff7a59] text-white font-bold text-sm cursor-pointer shadow-lg shadow-pink-500/20"
-              >
-                {copiedEmail ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                {copiedEmail ? "Email Copied!" : PROFILE.email}
-              </MagneticButton>
-              <MagneticButton
-                href={`mailto:${PROFILE.email}`}
-                className="px-5 py-3.5 rounded-full glass-card text-white font-semibold text-sm"
-              >
-                <Mail className="w-4 h-4 text-[#ff8a5c]" /> Mail
-              </MagneticButton>
-              <MagneticButton
-                href={PROFILE.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                className="px-5 py-3.5 rounded-full glass-card text-white font-semibold text-sm"
-              >
-                <Linkedin className="w-4 h-4 text-[#ff8a5c]" /> LinkedIn
-              </MagneticButton>
+              <div className="flex flex-wrap gap-3">
+                <MagneticButton
+                  onClick={copyEmail}
+                  className="px-5 py-3.5 rounded-full bg-gradient-to-r from-[#ff4da6] to-[#ff7a59] text-white font-bold text-sm cursor-pointer shadow-lg shadow-pink-500/20"
+                >
+                  {copiedEmail ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                  {copiedEmail ? "Email Copied!" : PROFILE.email}
+                </MagneticButton>
+                <MagneticButton
+                  href={`mailto:${PROFILE.email}`}
+                  className="px-5 py-3.5 rounded-full glass-card text-white font-semibold text-sm"
+                >
+                  <Mail className="w-4 h-4 text-[#ff8a5c]" /> Mail
+                </MagneticButton>
+                <MagneticButton
+                  href={PROFILE.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-5 py-3.5 rounded-full glass-card text-white font-semibold text-sm"
+                >
+                  <Linkedin className="w-4 h-4 text-[#ff8a5c]" /> LinkedIn
+                </MagneticButton>
+              </div>
             </div>
-          </div>
+          </MotionTiltCard>
 
-          <footer className="text-center text-xs text-pink-200/50 pb-6">
+          <motion.footer
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="text-center text-xs text-pink-200/50 pb-6"
+          >
             © {new Date().getFullYear()} {PROFILE.name} · B.Tech CSE, Darshan University
-          </footer>
+          </motion.footer>
         </section>
       </main>
 
