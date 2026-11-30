@@ -162,6 +162,94 @@ export const EXPERIENCE = [
   }
 ];
 
+export const TARGET_ROLES = [
+  {
+    id: "swe",
+    label: "Software Engineer",
+    code: "ROLE.01 // SDE",
+    accent: "from-cyan-400 to-blue-500",
+    borderAccent: "border-cyan-400/45",
+    headline: "Writing modular, debuggable systems backed by DSA and solid architecture.",
+    pitch:
+      "Grounded in Data Structures & Algorithms (C, Java, Python), OOP, and competitive coding — reinforced by 6 months teaching Data Structures I labs to undergraduate batches.",
+    proofPoints: [
+      "1st Position in a competitive HackerRank coding contest; active on LeetCode & Codeforces.",
+      "6 months as Teaching Assistant mentoring students on pointer mechanics, recursion, and algorithmic complexity.",
+      "Delivered multi-layered SPMS (ASP.NET Core + React) and SMMS (Express + MySQL + React) systems end-to-end."
+    ],
+    tools: ["DSA (C / Java / Python)", "OOP", "ASP.NET Core", "Node.js", "React", "Git & GitHub"],
+    matchingCategory: "Full-Stack"
+  },
+  {
+    id: "ml",
+    label: "ML & AI Engineer",
+    code: "ROLE.02 // AI-ML",
+    accent: "from-fuchsia-400 to-pink-500",
+    borderAccent: "border-pink-400/45",
+    headline: "From raw feature extraction & model benchmarking to production FastAPI inference.",
+    pitch:
+      "Built applied ML classifiers and Retrieval-Augmented Generation (RAG) workflows — comparing classic ML pipelines systematically and shipping interactive inference APIs.",
+    proofPoints: [
+      "BeatSync AI: Extracted 57 spectral audio features via Librosa across 10 GTZAN genres, benchmarked 7 models, and reached 91.34% accuracy with an RBF SVM.",
+      "POLARIS (SIH 2026): Integrated a Python FastAPI RAG service (PyPDF2 + cosine cache + Gemini 1.5 Flash) producing verbatim page-level citations.",
+      "MCQ Hub AI: Engineered client-side PDF/PPTX topic extraction and multi-provider LLM quiz/flashcard pipelines."
+    ],
+    tools: ["Python", "Scikit-learn", "Librosa", "FastAPI", "PyPDF2", "Pandas", "RAG / LLM APIs"],
+    matchingCategory: "AI & ML"
+  },
+  {
+    id: "data",
+    label: "Data & SQL Analyst",
+    code: "ROLE.03 // DATA",
+    accent: "from-emerald-400 to-cyan-500",
+    borderAccent: "border-emerald-400/45",
+    headline: "Turning relational schemas, aggregations, and telemetry into clear analytics.",
+    pitch:
+      "Combining deep SQL Server / T-SQL mentorship with Pandas data wrangling, MongoDB aggregation pipelines, and interactive Recharts & Leaflet GIS visualizations.",
+    proofPoints: [
+      "6 months as T-SQL Teaching Assistant guiding students on joins, constraints, stored procedures, triggers, UDFs, and cursors.",
+      "Designed normalized multi-table relational databases in SQL Server (EF Core) & MySQL plus MongoDB aggregation & $lookup pipelines.",
+      "Built role-based analytics dashboards (Recharts) and polar environmental telemetry + Siple-Passel risk alerts in POLARIS."
+    ],
+    tools: ["T-SQL / SQL Server", "PostgreSQL & MySQL", "MongoDB Aggregation", "Pandas", "Recharts", "Leaflet GIS"],
+    matchingCategory: "AI & ML"
+  },
+  {
+    id: "fullstack",
+    label: "Full-Stack Developer",
+    code: "ROLE.04 // WEB",
+    accent: "from-violet-400 to-cyan-400",
+    borderAccent: "border-violet-400/45",
+    headline: "Owning every layer — auth & REST contracts to responsive, kinetic React UIs.",
+    pitch:
+      "Experienced across both C#/.NET and Node.js/Express backends paired with modern React, Tailwind CSS, Framer Motion, and client-side document engines.",
+    proofPoints: [
+      "SPMS: 12 REST API controllers in ASP.NET Core 10, FluentValidation filters, JWT refresh-token rotation, and React 18 dashboards.",
+      "SMMS: Express 5 + MySQL REST backend with JWT + bcrypt auth connected to Admin, Mentor, and Student portals.",
+      "MCQ Hub AI & TechFest Suites: Live deployed React apps with interactive Framer Motion & parallax choreography."
+    ],
+    tools: ["React 18/19", "Tailwind CSS", "Framer Motion", "Node.js / Express", "ASP.NET Core 10", "JWT Auth"],
+    matchingCategory: "Full-Stack"
+  },
+  {
+    id: "backend",
+    label: "Backend & API Engineer",
+    code: "ROLE.05 // API",
+    accent: "from-amber-400 to-orange-500",
+    borderAccent: "border-amber-400/45",
+    headline: "Clean validation filters, structured DTOs, RBAC security, and reliable persistence.",
+    pitch:
+      "Focused on predictable API contracts, global error handling, role-based access control, and multi-database persistence across SQL and NoSQL stores.",
+    proofPoints: [
+      "Engineered standardized ApiResponse DTOs, ValidationFilter, GlobalExceptionFilter, and OpenAPI/Scalar docs in ASP.NET Core 10.",
+      "Built Express 5 modular MVC APIs (models, services, routes, JWT middleware) backed by MySQL.",
+      "Implemented Python FastAPI inference & RAG microservices communicating alongside Node/MongoDB backends."
+    ],
+    tools: ["ASP.NET Core 10", "EF Core", "Express 5", "FastAPI", "JWT + Refresh Tokens", "REST / OpenAPI"],
+    matchingCategory: "Full-Stack"
+  }
+];
+
 export const SKILLS = [
   {
     group: "Languages",

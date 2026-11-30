@@ -20,6 +20,7 @@ export default function CommandPalette({ open, onClose, onSelectProject }) {
   }, [open, onClose]);
 
   const actions = [
+    { label: "Jump to Roles (SWE / ML / Data / Full-Stack)", type: "Section", href: "#roles" },
     { label: "Jump to Featured Projects", type: "Section", href: "#projects" },
     { label: "Jump to Experience & Leadership", type: "Section", href: "#experience" },
     { label: "Jump to Technical Skills", type: "Section", href: "#skills" },
