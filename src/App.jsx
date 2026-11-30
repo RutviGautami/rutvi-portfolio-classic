@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import Lenis from "@studio-freight/lenis";
 import { AnimatePresence, motion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
 import {
   ArrowDown,
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Briefcase,
@@ -14,10 +14,12 @@ import {
   ExternalLink,
   Github,
   GraduationCap,
+  LayoutGrid,
   Linkedin,
   Mail,
   MapPin,
   Search,
+  SlidersHorizontal,
   Sparkles,
   Trophy
 } from "lucide-react";
@@ -27,6 +29,7 @@ import MagneticCursor from "./components/MagneticCursor";
 import MagneticButton from "./components/MagneticButton";
 import ClickShockwave from "./components/ClickShockwave";
 import CommandPalette from "./components/CommandPalette";
+import ScrollSnapRail from "./components/ScrollSnapRail";
 import ScrambleText from "./components/ScrambleText";
 import CanvasBackdrop from "./components/CanvasBackdrop";
 import BackgroundOrbs from "./components/BackgroundOrbs";
@@ -51,7 +54,7 @@ function MaskedReveal({ children, delay = 0 }) {
       <motion.span
         initial={{ y: "115%", opacity: 0 }}
         whileInView={{ y: "0%", opacity: 1 }}
-        viewport={{ once: true, amount: 0.25 }}
+        viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.8, delay, ease: easeExpo }}
         className="inline-block"
       >
@@ -99,9 +102,6 @@ function SpotlightCard({ children, className = "", gradient = "", onClick, dataC
   );
 }
 
-/**
- * Awwwards-Style Rotating Typographic Seal ("CODE LIKE HER · BUILT TO LEAD · ")
- */
 function RotatingStamp() {
   return (
     <div className="relative w-24 h-24 hidden lg:flex items-center justify-center select-none shrink-0">
@@ -125,6 +125,7 @@ function RotatingStamp() {
 
 export default function App() {
   const [filter, setFilter] = useState("All");
+  const [projectView, setProjectView] = useState("snap"); // "snap" (Webflow horizontal snap deck) | "grid"
   const [activeRoleId, setActiveRoleId] = useState(TARGET_ROLES[0].id);
   const [selectedProject, setSelectedProject] = useState(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -133,6 +134,7 @@ export default function App() {
 
   const heroRef = useRef(null);
   const timelineRef = useRef(null);
+  const snapTrackRef = useRef(null);
 
   const { scrollY, scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 28, restDelta: 0.001 });
@@ -140,7 +142,6 @@ export default function App() {
   const smoothVelocity = useSpring(scrollVelocity, { damping: 42, stiffness: 300 });
   const marqueeSkew = useTransform(smoothVelocity, [-1800, 1800], [-7, 7]);
 
-  // Awwwards Scroll-Scrubbed Opposite Kinetic Typography Ribbons
   const scrollRibbonLeft = useTransform(scrollYProgress, [0, 1], ["0%", "-28%"]);
   const scrollRibbonRight = useTransform(scrollYProgress, [0, 1], ["-28%", "0%"]);
 
@@ -165,26 +166,6 @@ export default function App() {
     return () => clearInterval(interval);
   }, []);
 
-  useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true
-    });
-
-    let rafId;
-    function raf(time) {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    }
-    rafId = requestAnimationFrame(raf);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
-    };
-  }, []);
-
   const categories = ["All", "Full-Stack", "Data Analytics", "AI & ML", "Creative Web"];
   const visibleProjects =
     filter === "All" ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
@@ -194,7 +175,15 @@ export default function App() {
   const jumpToMatchingProjects = (category) => {
     setFilter(category);
     const el = document.querySelector("#projects");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const scrollSnapHorizontal = (dir) => {
+    if (!snapTrackRef.current) return;
+    snapTrackRef.current.scrollBy({
+      left: dir * 390,
+      behavior: "smooth"
+    });
   };
 
   const copyEmail = () => {
@@ -208,6 +197,7 @@ export default function App() {
       <IntroPreloader />
       <MagneticCursor />
       <ClickShockwave />
+      <ScrollSnapRail />
       <CommandPalette
         open={paletteOpen}
         onClose={setPaletteOpen}
@@ -227,7 +217,7 @@ export default function App() {
       <motion.header
         initial={{ y: -32, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.9, delay: 1.1, ease: easeExpo }}
+        transition={{ duration: 0.9, delay: 1.05, ease: easeExpo }}
         className="fixed top-5 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-6xl velvet-panel rounded-full px-5 py-2.5 flex items-center justify-between shadow-2xl"
       >
         <a href="#top" className="flex items-center gap-2.5 group" data-magnetic>
@@ -282,11 +272,12 @@ export default function App() {
         </div>
       </motion.header>
 
-      <main id="top" className="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 pt-28 pb-24 space-y-24">
-        {/* HERO SECTION */}
+      <main className="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 lg:pr-16">
+        {/* CHAPTER 01: FULL-SCREEN SCROLL-SNAP HERO */}
         <section
+          id="top"
           ref={heroRef}
-          className="relative min-h-[82vh] flex flex-col justify-center items-center text-center pt-4 pb-6"
+          className="snap-chapter relative min-h-screen flex flex-col justify-center items-center text-center pt-24 pb-10"
         >
           <motion.div
             style={{ scale: heroCoreScale, opacity: heroCoreOpacity }}
@@ -298,7 +289,7 @@ export default function App() {
             <Hero3DCore />
           </motion.div>
 
-          <motion.div style={{ y: heroTitleY }} className="max-w-4xl mx-auto space-y-6 -mt-4">
+          <motion.div style={{ y: heroTitleY }} className="max-w-4xl mx-auto space-y-5 -mt-4">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -338,7 +329,7 @@ export default function App() {
               className="text-pink-100/85 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto"
             >
               I'm <strong className="text-white">Rutvi Gautami</strong> — CSE undergraduate at
-              Darshan University (<span className="text-[#ff78bc] font-bold">8.64 CGPA</span>) and Teaching Assistant for T-SQL &amp; Data Structures. Ready to lead across{" "}
+              Darshan University (<span className="text-[#ff78bc] font-bold">8.64 CGPA</span>) and Teaching Assistant for T-SQL &amp; Data Structures. Ready for{" "}
               <span className="text-[#ff9c70] font-semibold">Software Engineering</span>,{" "}
               <span className="text-[#e879f9] font-semibold">Machine Learning</span>,{" "}
               <span className="text-[#5eead4] font-semibold">Data Analytics</span> &amp;{" "}
@@ -349,7 +340,7 @@ export default function App() {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 1.54, ease: easeExpo }}
-              className="flex flex-wrap items-center justify-center gap-4 pt-2"
+              className="flex flex-wrap items-center justify-center gap-4 pt-1"
             >
               <RotatingStamp />
 
@@ -413,31 +404,33 @@ export default function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 0.85, y: [0, 6, 0] }}
             transition={{ opacity: { delay: 1.8 }, y: { duration: 2.2, repeat: Infinity } }}
-            className="mt-8 inline-flex flex-col items-center gap-1.5 text-[11px] uppercase tracking-[0.28em] text-pink-200/70 hover:text-[#ff78bc] transition"
+            className="mt-6 inline-flex flex-col items-center gap-1.5 text-[11px] uppercase tracking-[0.28em] text-pink-200/70 hover:text-[#ff78bc] transition"
           >
-            <span>Scroll to Experience</span>
+            <span>Scroll to Snap</span>
             <ArrowDown className="w-3.5 h-3.5" />
           </motion.a>
         </section>
 
-        {/* AWWWARDS SCROLL-SCRUBBED KINETIC STATEMENT BAND */}
-        <section id="kinetic-statement" className="-mx-4 sm:-mx-6 overflow-hidden py-4 space-y-2 select-none">
-          <motion.div
-            style={{ x: scrollRibbonLeft }}
-            className="whitespace-nowrap font-display font-extrabold text-4xl sm:text-6xl uppercase tracking-tight stroke-text-faint"
-          >
-            SOFTWARE ENGINEER · FULL-STACK SYSTEMS · ML &amp; AI ARCHITECT · DATA ANALYST · SOFTWARE ENGINEER · FULL-STACK SYSTEMS ·
-          </motion.div>
-          <motion.div
-            style={{ x: scrollRibbonRight }}
-            className="whitespace-nowrap font-editorial italic font-bold text-4xl sm:text-6xl tracking-wide text-gradient opacity-80"
-          >
-            Full-Stack Craft · Teaching Assistant · 91.34% SVM Accuracy · SIH 2026 · ASP.NET Core &amp; React · FastAPI &amp; SQL ·
-          </motion.div>
-        </section>
+        {/* CHAPTER 02: KINETIC OVERVIEW & COUNTERS */}
+        <section
+          id="kinetic-statement"
+          className="snap-chapter min-h-screen flex flex-col justify-center py-20 space-y-14"
+        >
+          <div className="-mx-4 sm:-mx-6 overflow-hidden py-4 space-y-2 select-none">
+            <motion.div
+              style={{ x: scrollRibbonLeft }}
+              className="whitespace-nowrap font-display font-extrabold text-4xl sm:text-6xl uppercase tracking-tight stroke-text-faint"
+            >
+              SOFTWARE ENGINEER · FULL-STACK SYSTEMS · ML &amp; AI ARCHITECT · DATA ANALYST · SOFTWARE ENGINEER · FULL-STACK SYSTEMS ·
+            </motion.div>
+            <motion.div
+              style={{ x: scrollRibbonRight }}
+              className="whitespace-nowrap font-editorial italic font-bold text-4xl sm:text-6xl tracking-wide text-gradient opacity-80"
+            >
+              Full-Stack Craft · Teaching Assistant · 91.34% SVM Accuracy · SIH 2026 · ASP.NET Core &amp; React · FastAPI &amp; SQL ·
+            </motion.div>
+          </div>
 
-        {/* MARQUEE + IMPACT COUNTERS */}
-        <section className="space-y-12">
           <motion.div style={{ skewX: marqueeSkew }} className="space-y-3">
             <div className="text-center text-xs uppercase tracking-[0.3em] text-[#ff8f5c] font-semibold">
               <ScrambleText text="Production Stack & Creative Toolkit" triggerOnMount />
@@ -470,8 +463,8 @@ export default function App() {
           </div>
         </section>
 
-        {/* INTERACTIVE MULTI-ROLE SECTION */}
-        <section id="roles" className="space-y-8">
+        {/* CHAPTER 03: CAREER TRACKS */}
+        <section id="roles" className="snap-chapter min-h-screen flex flex-col justify-center py-20 space-y-8">
           <div className="space-y-2">
             <span className="text-xs uppercase tracking-[0.28em] text-[#ff78bc] flex items-center gap-2 font-bold">
               <Compass className="w-4 h-4" /> Confident Versatility
@@ -575,8 +568,8 @@ export default function App() {
           </AnimatePresence>
         </section>
 
-        {/* SELECTED WORKS EXHIBITION */}
-        <section id="projects" className="space-y-8">
+        {/* CHAPTER 04: SELECTED CREATIONS (HORIZONTAL SNAP DECK + GRID TOGGLE) */}
+        <section id="projects" className="snap-chapter min-h-screen flex flex-col justify-center py-20 space-y-7">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1.5">
               <span className="text-xs uppercase tracking-[0.28em] text-[#ff78bc] font-bold">
@@ -589,193 +582,303 @@ export default function App() {
                 </MaskedReveal>
               </h2>
               <p className="text-sm text-pink-100/70">
-                Hover and click any card to explore architecture flows, ML benchmarks, and live demos.
+                Swipe or snap horizontally through builds, or switch to Grid View to scan all projects together.
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-1.5 velvet-panel p-1.5 rounded-full">
-              {categories.map((cat) => {
-                const active = filter === cat;
-                return (
-                  <button
-                    key={cat}
-                    onClick={() => setFilter(cat)}
-                    className={`relative px-4 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
-                      active ? "text-[#140520]" : "text-pink-100 hover:text-white"
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="activeFilterPill"
-                        transition={{ type: "spring", stiffness: 360, damping: 28 }}
-                        className="absolute inset-0 rounded-full bg-gradient-to-r from-[#ff4da6] to-[#ff8f5c] shadow-lg"
-                      />
-                    )}
-                    <span className="relative z-10">{cat}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <motion.div layout className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <AnimatePresence mode="popLayout">
-              {visibleProjects.map((proj) => (
-                <motion.div
-                  layout
-                  key={proj.id}
-                  initial={{ opacity: 0, scale: 0.92, y: 24 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.9, y: -15 }}
-                  transition={{ duration: 0.45, ease: easeExpo }}
-                >
-                  <SpotlightCard
-                    onClick={() => setSelectedProject(proj)}
-                    dataCursor="Inspect ✦"
-                    gradient={proj.gradient}
-                    className={`h-full rounded-3xl p-6 cursor-pointer border border-pink-300/20 ${proj.borderAccent} transition shadow-xl`}
-                  >
-                    <div className="space-y-3.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#1a082f]/80 text-[#ffb3d9] border border-[#ff5ca8]/35">
-                          {proj.badge}
-                        </span>
-                        <ArrowUpRight className="w-4 h-4 text-pink-200/75" />
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-display font-bold text-white leading-snug">{proj.title}</h3>
-                        <p className="text-xs text-pink-200/75 mt-0.5">{proj.subtitle}</p>
-                      </div>
-                      <p className="text-sm text-pink-50/85 leading-relaxed">{proj.summary}</p>
-                    </div>
-
-                    <div className="flex flex-wrap gap-1.5 mt-5 pt-4 border-t border-pink-300/15">
-                      {proj.stack.slice(0, 4).map((t) => (
-                        <span
-                          key={t}
-                          className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-pink-100"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                      {proj.stack.length > 4 && (
-                        <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#ff4da6]/15 text-[#ffb3d9]">
-                          +{proj.stack.length - 4} more
-                        </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap gap-1.5 velvet-panel p-1.5 rounded-full">
+                {categories.map((cat) => {
+                  const active = filter === cat;
+                  return (
+                    <button
+                      key={cat}
+                      onClick={() => setFilter(cat)}
+                      className={`relative px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+                        active ? "text-[#140520]" : "text-pink-100 hover:text-white"
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="activeFilterPill"
+                          transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                          className="absolute inset-0 rounded-full bg-gradient-to-r from-[#ff4da6] to-[#ff8f5c] shadow-lg"
+                        />
                       )}
-                    </div>
-                  </SpotlightCard>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
-        </section>
+                      <span className="relative z-10">{cat}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-        {/* JOURNEY & ACADEMIC CHRONICLE */}
-        <section id="experience" ref={timelineRef} className="grid lg:grid-cols-2 gap-12">
-          <div className="space-y-6">
-            <div className="flex items-center gap-2 text-[#ff78bc] text-xs uppercase tracking-[0.26em] font-bold">
-              <Briefcase className="w-4 h-4" /> Experience &amp; Leadership
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-display font-bold text-white">
-              <MaskedReveal>Teaching &amp; </MaskedReveal>
-              <MaskedReveal delay={0.08}>
-                <span className="font-editorial italic font-bold text-rose-gold">Voice in Tech</span>
-              </MaskedReveal>
-            </h2>
-
-            <div className="relative pl-6 space-y-5">
-              <div className="absolute left-2 top-2 bottom-2 w-[2px] bg-pink-300/15" />
-              <motion.div
-                style={{ scaleY: timelineHeight }}
-                className="absolute left-2 top-2 bottom-2 w-[2px] origin-top bg-gradient-to-b from-[#ff4da6] via-[#ff8f5c] to-[#c084fc] shadow-[0_0_12px_rgba(255,77,166,0.75)]"
-              />
-
-              {EXPERIENCE.map((item, idx) => (
-                <motion.div
-                  key={item.role}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  whileHover={{ x: 4 }}
-                  viewport={{ once: true, amount: 0.3 }}
-                  transition={{ duration: 0.65, delay: idx * 0.1, ease: easeExpo }}
-                  className="relative velvet-panel rounded-2xl p-5 space-y-2 border border-pink-300/20 hover:border-[#ff5ca8]/55 transition"
+              <div className="flex items-center gap-1 velvet-panel p-1 rounded-full">
+                <button
+                  onClick={() => setProjectView("snap")}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                    projectView === "snap"
+                      ? "bg-pink-500/25 text-white border border-pink-400/40"
+                      : "text-pink-200/70 hover:text-white"
+                  }`}
+                  title="Horizontal Scroll Snap Deck"
                 >
-                  <span className="absolute -left-[22px] top-6 w-3 h-3 rounded-full bg-[#ff4da6] ring-4 ring-[#0d0418]" />
-                  <div className="flex justify-between items-start gap-2 flex-wrap">
-                    <div>
-                      <h3 className="font-display font-bold text-white text-base">{item.role}</h3>
-                      <p className="text-xs text-[#ffb3d9] font-medium">{item.org}</p>
-                    </div>
-                    <span className="text-xs px-3 py-0.5 rounded-full bg-white/5 text-pink-100 border border-pink-300/20">
-                      {item.duration}
-                    </span>
-                  </div>
-                  <p className="text-sm text-pink-50/85 leading-relaxed">{item.points[0]}</p>
-                </motion.div>
-              ))}
+                  <SlidersHorizontal className="w-3.5 h-3.5" /> Snap Deck
+                </button>
+                <button
+                  onClick={() => setProjectView("grid")}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                    projectView === "grid"
+                      ? "bg-pink-500/25 text-white border border-pink-400/40"
+                      : "text-pink-200/70 hover:text-white"
+                  }`}
+                  title="Grid View"
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" /> Grid
+                </button>
+              </div>
             </div>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, x: 24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.8, ease: easeExpo }}
-            className="space-y-5"
-          >
-            <div className="flex items-center gap-2 text-[#e879f9] text-xs uppercase tracking-[0.26em] font-bold">
-              <GraduationCap className="w-4 h-4" /> Academic Chronicle
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-display font-bold text-white">
-              <MaskedReveal>Education &amp; </MaskedReveal>
-              <MaskedReveal delay={0.08}>
-                <span className="font-editorial italic font-bold text-gradient">Wins</span>
-              </MaskedReveal>
-            </h2>
-            <div className="space-y-3.5">
-              <div className="velvet-panel rounded-2xl p-5 flex justify-between items-center gap-4 border border-pink-300/20 hover:border-[#5eead4]/55 transition">
-                <div>
-                  <h3 className="font-display font-bold text-white">Darshan University</h3>
-                  <p className="text-xs text-pink-200/75">B.Tech in Computer Science &amp; Engineering (2024 – 2028)</p>
+          {projectView === "snap" ? (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between text-xs text-pink-200/75">
+                <span>Showing {visibleProjects.length} projects • Horizontal Snap Track</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => scrollSnapHorizontal(-1)}
+                    className="p-2 rounded-full velvet-panel border border-pink-400/30 hover:border-[#ff5ca8] text-white transition cursor-pointer"
+                    title="Snap Left"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => scrollSnapHorizontal(1)}
+                    className="p-2 rounded-full velvet-panel border border-pink-400/30 hover:border-[#ff5ca8] text-white transition cursor-pointer"
+                    title="Snap Right"
+                  >
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
                 </div>
-                <span className="text-xs font-bold px-3.5 py-1 rounded-full bg-[#5eead4]/15 text-[#99f6e4] border border-[#5eead4]/35 whitespace-nowrap">
-                  8.64 CGPA
-                </span>
-              </div>
-              <div className="velvet-panel rounded-2xl p-4 flex justify-between items-center gap-4 border border-pink-300/15">
-                <div>
-                  <h3 className="font-semibold text-white text-sm">Gangotri International School, Gondal</h3>
-                  <p className="text-xs text-pink-200/70">Class 12 CBSE (Science — PCM)</p>
-                </div>
-                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-white/5 text-pink-100 border border-pink-300/20">
-                  76%
-                </span>
-              </div>
-              <div className="velvet-panel rounded-2xl p-4 flex justify-between items-center gap-4 border border-pink-300/15">
-                <div>
-                  <h3 className="font-semibold text-white text-sm">Auro English School, Gondal</h3>
-                  <p className="text-xs text-pink-200/70">Class 10 CBSE</p>
-                </div>
-                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-white/5 text-pink-100 border border-pink-300/20">
-                  86%
-                </span>
               </div>
 
-              <div className="prism-border velvet-panel rounded-2xl p-5 space-y-2">
-                <div className="flex items-center gap-2 text-[#ff8f5c] font-bold text-sm">
-                  <Trophy className="w-4 h-4" /> Competitive Coding &amp; Hackathons
-                </div>
-                <p className="text-sm text-pink-50/90 leading-relaxed">
-                  <strong>1st Position</strong> in a competitive HackerRank coding contest • Smart India Hackathon (SIH) 2026 • CodeVita &amp; Logic Nova participant.
-                </p>
+              <div
+                ref={snapTrackRef}
+                className="snap-x-track flex gap-6 overflow-x-auto pb-4"
+              >
+                {visibleProjects.map((proj, idx) => (
+                  <motion.div
+                    key={proj.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.45, delay: Math.min(idx * 0.06, 0.25), ease: easeExpo }}
+                    className="snap-x-item shrink-0 w-[86vw] sm:w-[375px]"
+                  >
+                    <SpotlightCard
+                      onClick={() => setSelectedProject(proj)}
+                      dataCursor="Inspect ✦"
+                      gradient={proj.gradient}
+                      className={`h-full min-h-[340px] rounded-3xl p-6 cursor-pointer border border-pink-300/20 ${proj.borderAccent} transition shadow-xl`}
+                    >
+                      <div className="space-y-3.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#1a082f]/80 text-[#ffb3d9] border border-[#ff5ca8]/35">
+                            {proj.badge}
+                          </span>
+                          <ArrowUpRight className="w-4 h-4 text-pink-200/75" />
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-display font-bold text-white leading-snug">{proj.title}</h3>
+                          <p className="text-xs text-pink-200/75 mt-0.5">{proj.subtitle}</p>
+                        </div>
+                        <p className="text-sm text-pink-50/85 leading-relaxed">{proj.summary}</p>
+                      </div>
+
+                      <div className="flex flex-wrap gap-1.5 mt-5 pt-4 border-t border-pink-300/15">
+                        {proj.stack.slice(0, 4).map((t) => (
+                          <span
+                            key={t}
+                            className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-pink-100"
+                          >
+                            {t}
+                          </span>
+                        ))}
+                        {proj.stack.length > 4 && (
+                          <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#ff4da6]/15 text-[#ffb3d9]">
+                            +{proj.stack.length - 4} more
+                          </span>
+                        )}
+                      </div>
+                    </SpotlightCard>
+                  </motion.div>
+                ))}
               </div>
             </div>
-          </motion.div>
+          ) : (
+            <motion.div layout className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <AnimatePresence mode="popLayout">
+                {visibleProjects.map((proj) => (
+                  <motion.div
+                    layout
+                    key={proj.id}
+                    initial={{ opacity: 0, scale: 0.92, y: 24 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.9, y: -15 }}
+                    transition={{ duration: 0.45, ease: easeExpo }}
+                  >
+                    <SpotlightCard
+                      onClick={() => setSelectedProject(proj)}
+                      dataCursor="Inspect ✦"
+                      gradient={proj.gradient}
+                      className={`h-full rounded-3xl p-6 cursor-pointer border border-pink-300/20 ${proj.borderAccent} transition shadow-xl`}
+                    >
+                      <div className="space-y-3.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#1a082f]/80 text-[#ffb3d9] border border-[#ff5ca8]/35">
+                            {proj.badge}
+                          </span>
+                          <ArrowUpRight className="w-4 h-4 text-pink-200/75" />
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-display font-bold text-white leading-snug">{proj.title}</h3>
+                          <p className="text-xs text-pink-200/75 mt-0.5">{proj.subtitle}</p>
+                        </div>
+                        <p className="text-sm text-pink-50/85 leading-relaxed">{proj.summary}</p>
+                      </div>
+
+                      <div className="flex flex-wrap gap-1.5 mt-5 pt-4 border-t border-pink-300/15">
+                        {proj.stack.slice(0, 4).map((t) => (
+                          <span
+                            key={t}
+                            className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-pink-100"
+                          >
+                            {t}
+                          </span>
+                        ))}
+                        {proj.stack.length > 4 && (
+                          <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#ff4da6]/15 text-[#ffb3d9]">
+                            +{proj.stack.length - 4} more
+                          </span>
+                        )}
+                      </div>
+                    </SpotlightCard>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </motion.div>
+          )}
         </section>
 
-        {/* TECHNICAL CRAFT */}
-        <section id="skills" className="space-y-6">
+        {/* CHAPTER 05: JOURNEY & ACADEMIC CHRONICLE */}
+        <section
+          id="experience"
+          ref={timelineRef}
+          className="snap-chapter min-h-screen flex flex-col justify-center py-20"
+        >
+          <div className="grid lg:grid-cols-2 gap-12 items-start">
+            <div className="space-y-6">
+              <div className="flex items-center gap-2 text-[#ff78bc] text-xs uppercase tracking-[0.26em] font-bold">
+                <Briefcase className="w-4 h-4" /> Experience &amp; Leadership
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-display font-bold text-white">
+                <MaskedReveal>Teaching &amp; </MaskedReveal>
+                <MaskedReveal delay={0.08}>
+                  <span className="font-editorial italic font-bold text-rose-gold">Voice in Tech</span>
+                </MaskedReveal>
+              </h2>
+
+              <div className="relative pl-6 space-y-5">
+                <div className="absolute left-2 top-2 bottom-2 w-[2px] bg-pink-300/15" />
+                <motion.div
+                  style={{ scaleY: timelineHeight }}
+                  className="absolute left-2 top-2 bottom-2 w-[2px] origin-top bg-gradient-to-b from-[#ff4da6] via-[#ff8f5c] to-[#c084fc] shadow-[0_0_12px_rgba(255,77,166,0.75)]"
+                />
+
+                {EXPERIENCE.map((item, idx) => (
+                  <motion.div
+                    key={item.role}
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    whileHover={{ x: 4 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.65, delay: idx * 0.1, ease: easeExpo }}
+                    className="relative velvet-panel rounded-2xl p-5 space-y-2 border border-pink-300/20 hover:border-[#ff5ca8]/55 transition"
+                  >
+                    <span className="absolute -left-[22px] top-6 w-3 h-3 rounded-full bg-[#ff4da6] ring-4 ring-[#0d0418]" />
+                    <div className="flex justify-between items-start gap-2 flex-wrap">
+                      <div>
+                        <h3 className="font-display font-bold text-white text-base">{item.role}</h3>
+                        <p className="text-xs text-[#ffb3d9] font-medium">{item.org}</p>
+                      </div>
+                      <span className="text-xs px-3 py-0.5 rounded-full bg-white/5 text-pink-100 border border-pink-300/20">
+                        {item.duration}
+                      </span>
+                    </div>
+                    <p className="text-sm text-pink-50/85 leading-relaxed">{item.points[0]}</p>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 24 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.8, ease: easeExpo }}
+              className="space-y-5"
+            >
+              <div className="flex items-center gap-2 text-[#e879f9] text-xs uppercase tracking-[0.26em] font-bold">
+                <GraduationCap className="w-4 h-4" /> Academic Chronicle
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-display font-bold text-white">
+                <MaskedReveal>Education &amp; </MaskedReveal>
+                <MaskedReveal delay={0.08}>
+                  <span className="font-editorial italic font-bold text-gradient">Wins</span>
+                </MaskedReveal>
+              </h2>
+              <div className="space-y-3.5">
+                <div className="velvet-panel rounded-2xl p-5 flex justify-between items-center gap-4 border border-pink-300/20 hover:border-[#5eead4]/55 transition">
+                  <div>
+                    <h3 className="font-display font-bold text-white">Darshan University</h3>
+                    <p className="text-xs text-pink-200/75">B.Tech in Computer Science &amp; Engineering (2024 – 2028)</p>
+                  </div>
+                  <span className="text-xs font-bold px-3.5 py-1 rounded-full bg-[#5eead4]/15 text-[#99f6e4] border border-[#5eead4]/35 whitespace-nowrap">
+                    8.64 CGPA
+                  </span>
+                </div>
+                <div className="velvet-panel rounded-2xl p-4 flex justify-between items-center gap-4 border border-pink-300/15">
+                  <div>
+                    <h3 className="font-semibold text-white text-sm">Gangotri International School, Gondal</h3>
+                    <p className="text-xs text-pink-200/70">Class 12 CBSE (Science — PCM)</p>
+                  </div>
+                  <span className="text-xs font-semibold px-3 py-1 rounded-full bg-white/5 text-pink-100 border border-pink-300/20">
+                    76%
+                  </span>
+                </div>
+                <div className="velvet-panel rounded-2xl p-4 flex justify-between items-center gap-4 border border-pink-300/15">
+                  <div>
+                    <h3 className="font-semibold text-white text-sm">Auro English School, Gondal</h3>
+                    <p className="text-xs text-pink-200/70">Class 10 CBSE</p>
+                  </div>
+                  <span className="text-xs font-semibold px-3 py-1 rounded-full bg-white/5 text-pink-100 border border-pink-300/20">
+                    86%
+                  </span>
+                </div>
+
+                <div className="prism-border velvet-panel rounded-2xl p-5 space-y-2">
+                  <div className="flex items-center gap-2 text-[#ff8f5c] font-bold text-sm">
+                    <Trophy className="w-4 h-4" /> Competitive Coding &amp; Hackathons
+                  </div>
+                  <p className="text-sm text-pink-50/90 leading-relaxed">
+                    <strong>1st Position</strong> in a competitive HackerRank coding contest • Smart India Hackathon (SIH) 2026 • CodeVita &amp; Logic Nova participant.
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* CHAPTER 06: TECHNICAL CRAFT */}
+        <section id="skills" className="snap-chapter min-h-screen flex flex-col justify-center py-20 space-y-7">
           <div className="space-y-1">
             <span className="text-xs uppercase tracking-[0.28em] text-[#ff78bc] flex items-center gap-2 font-bold">
               <Code2 className="w-4 h-4" /> Technical Arsenal
@@ -817,8 +920,8 @@ export default function App() {
           </div>
         </section>
 
-        {/* CONTACT STAGE */}
-        <section id="contact">
+        {/* CHAPTER 07: CONTACT STAGE */}
+        <section id="contact" className="snap-chapter min-h-[85vh] flex flex-col justify-center py-16">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}

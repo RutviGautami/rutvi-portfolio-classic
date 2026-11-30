@@ -2,8 +2,18 @@
 
 @layer base {
   html {
-    scroll-behavior: auto;
+    scroll-behavior: smooth;
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  }
+
+  @media (min-width: 768px) {
+    html {
+      scroll-snap-type: y proximity;
+    }
+    .snap-chapter {
+      scroll-snap-align: start;
+      scroll-margin-top: 16px;
+    }
   }
 
   h1, h2, h3, .font-display {
@@ -117,4 +127,17 @@
 .stroke-text-faint {
   -webkit-text-stroke: 1px rgba(255, 118, 189, 0.24);
   color: transparent;
+}
+
+.snap-x-track {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.snap-x-track::-webkit-scrollbar {
+  display: none;
+}
+
+.snap-x-item {
+  scroll-snap-align: start;
 }
