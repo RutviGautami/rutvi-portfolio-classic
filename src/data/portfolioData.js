@@ -12,6 +12,86 @@ export const PROFILE = {
   techfestDrive: "https://drive.google.com/drive/folders/18NwYG5ozi4XSRpTpFOR3gVWNyF49DBDa?usp=sharing"
 };
 
+export const DOORS = [
+  {
+    id: "roles",
+    num: "01",
+    dimension: "Form",
+    name: "The Hall of Roles",
+    subtitle: "Versatility Across Engineering Disciplines",
+    accent: "from-[#ff4da6] to-[#ff8f5c]",
+    borderGlow: "hover:border-[#ff5ca8]/60",
+    aura: "rgba(255, 77, 166, 0.24)",
+    summary: "Interactive readiness across Software Engineering, ML/AI, Data Analytics, Full-Stack, and Backend roles."
+  },
+  {
+    id: "systems",
+    num: "02",
+    dimension: "Structure",
+    name: "The Systems Foundry",
+    subtitle: "Full-Stack & Backend Architecture",
+    accent: "from-[#a855f7] to-[#6366f1]",
+    borderGlow: "hover:border-[#a855f7]/60",
+    aura: "rgba(168, 85, 247, 0.24)",
+    summary: "ASP.NET Core 10, Express 5, SQL Server, MySQL, JWT refresh rotation, and enterprise dashboards."
+  },
+  {
+    id: "intelligence",
+    num: "03",
+    dimension: "Perception",
+    name: "The Intelligence Observatory",
+    subtitle: "Machine Learning, Audio AI & RAG",
+    accent: "from-[#f472b6] to-[#c084fc]",
+    borderGlow: "hover:border-[#e879f9]/60",
+    aura: "rgba(232, 121, 249, 0.24)",
+    summary: "91.34% RBF SVM audio classification, page-cited FastAPI RAG, and client-side AI study tooling."
+  },
+  {
+    id: "evidence",
+    num: "04",
+    dimension: "Measure",
+    name: "The Evidence Engine",
+    subtitle: "Data Analytics, SQL & Statistical EDA",
+    accent: "from-[#34d399] to-[#22d3ee]",
+    borderGlow: "hover:border-[#34d399]/60",
+    aura: "rgba(52, 211, 153, 0.22)",
+    summary: "SQLite window analytics, RFM segmentation, K-Means clustering, and SciPy hypothesis testing."
+  },
+  {
+    id: "kinetic",
+    num: "05",
+    dimension: "Motion",
+    name: "The Kinetic Lab",
+    subtitle: "Creative Web, 3D & Interactive Suites",
+    accent: "from-[#fb923c] to-[#facc15]",
+    borderGlow: "hover:border-[#fb923c]/60",
+    aura: "rgba(251, 146, 60, 0.22)",
+    summary: "TechFest 3D web experiences, parallax showcases, and experimental canvas choreography."
+  },
+  {
+    id: "chronicle",
+    num: "06",
+    dimension: "Time",
+    name: "The Chronicle Tower",
+    subtitle: "Teaching, Academics & Technical Craft",
+    accent: "from-[#c084fc] to-[#ff4da6]",
+    borderGlow: "hover:border-[#c084fc]/60",
+    aura: "rgba(192, 132, 252, 0.24)",
+    summary: "1-year T-SQL & DS Teaching Assistantship, 8.64 CGPA, HackerRank #1, and technical stack."
+  },
+  {
+    id: "connect",
+    num: "07",
+    dimension: "Resonance",
+    name: "The Threshold",
+    subtitle: "Direct Contact, Coding Profiles & Hiring",
+    accent: "from-[#ff4da6] to-[#34d399]",
+    borderGlow: "hover:border-[#f472b6]/60",
+    aura: "rgba(244, 114, 182, 0.24)",
+    summary: "Direct email, LinkedIn, GitHub, LeetCode, Codeforces, and immediate internship availability."
+  }
+];
+
 export const STATS = [
   { label: "B.Tech CSE CGPA", value: "8.64 / 10", accent: "text-cyan-400" },
   { label: "Teaching Assistant", value: "1 Year", accent: "text-violet-400" },

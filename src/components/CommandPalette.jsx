@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Search, ArrowRight, X, Sparkles, ExternalLink } from "lucide-react";
-import { PROFILE, PROJECTS } from "../data/portfolioData";
+import { Search, ArrowRight, X, Sparkles, ExternalLink, DoorOpen } from "lucide-react";
+import { DOORS, PROFILE, PROJECTS } from "../data/portfolioData";
 
-export default function CommandPalette({ open, onClose, onSelectProject }) {
+export default function CommandPalette({ open, onClose, onSelectProject, onNavigateDoor }) {
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -20,15 +20,16 @@ export default function CommandPalette({ open, onClose, onSelectProject }) {
   }, [open, onClose]);
 
   const actions = [
-    { label: "Jump to Roles (SWE / ML / Data / Full-Stack)", type: "Section", href: "#roles" },
-    { label: "Jump to Selected Works", type: "Section", href: "#projects" },
-    { label: "Jump to Journey & Experience", type: "Section", href: "#experience" },
-    { label: "Jump to Technical Craft", type: "Section", href: "#skills" },
-    { label: "Jump to Connect", type: "Section", href: "#contact" },
+    { label: "Return to Atrium Overview (00)", type: "Atrium", doorId: null },
+    ...DOORS.map((d) => ({
+      label: `Door ${d.num}: ${d.name} (${d.dimension})`,
+      type: "Room",
+      doorId: d.id
+    })),
+    ...PROJECTS.map((p) => ({ label: p.title, type: "Project", project: p })),
     { label: "Open GitHub Profile", type: "External", href: PROFILE.github, external: true },
     { label: "Open LinkedIn Profile", type: "External", href: PROFILE.linkedin, external: true },
-    { label: "Open TechFest Drive Portfolio", type: "External", href: PROFILE.techfestDrive, external: true },
-    ...PROJECTS.map((p) => ({ label: p.title, type: "Project", project: p }))
+    { label: "Open TechFest Drive Portfolio", type: "External", href: PROFILE.techfestDrive, external: true }
   ];
 
   const q = query.trim().toLowerCase();
@@ -43,9 +44,8 @@ export default function CommandPalette({ open, onClose, onSelectProject }) {
       onSelectProject(item.project);
     } else if (item.external) {
       window.open(item.href, "_blank", "noreferrer");
-    } else if (item.href) {
-      const el = document.querySelector(item.href);
-      if (el) el.scrollIntoView({ behavior: "smooth" });
+    } else if ("doorId" in item && onNavigateDoor) {
+      onNavigateDoor(item.doorId);
     }
   };
 
@@ -73,7 +73,7 @@ export default function CommandPalette({ open, onClose, onSelectProject }) {
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search projects, roles, GitHub, TechFest..."
+                placeholder="Teleport to any Door (01-07), Project, or Profile..."
                 className="flex-1 bg-transparent text-sm text-white placeholder-pink-200/45 focus:outline-none"
               />
               <button onClick={() => onClose(false)} className="text-pink-200/70 hover:text-white cursor-pointer">
@@ -89,7 +89,11 @@ export default function CommandPalette({ open, onClose, onSelectProject }) {
                   className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl hover:bg-[#ff4da6]/15 text-left transition group cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#ff5ca8] opacity-80 group-hover:opacity-100" />
+                    {item.type === "Room" || item.type === "Atrium" ? (
+                      <DoorOpen className="w-3.5 h-3.5 text-[#ff8f5c] opacity-85" />
+                    ) : (
+                      <Sparkles className="w-3.5 h-3.5 text-[#ff5ca8] opacity-80 group-hover:opacity-100" />
+                    )}
                     <span className="text-sm text-pink-50 group-hover:text-white">{item.label}</span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -106,7 +110,7 @@ export default function CommandPalette({ open, onClose, onSelectProject }) {
               ))}
               {filtered.length === 0 && (
                 <div className="text-center py-6 text-xs text-pink-200/60">
-                  No matching items found.
+                  No matching rooms or projects found.
                 </div>
               )}
             </div>

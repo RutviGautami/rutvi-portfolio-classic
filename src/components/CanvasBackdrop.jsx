@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from "react";
 
 /**
- * Colorful Awwwards Particle-Ribbon & Kinetic Sparkle Canvas
- * Blends flowing harmonic pastel-neon ribbons, rainbow star-sparkles following
- * mouse velocity, and soft orbital shimmer without any dark cyber clutter.
+ * Spatial Architectural Void & Shifting Perspective Room Canvas
+ * Creates nested receding doorway frames reacting softly to mouse coordinates
+ * alongside drifting cosmic particles to evoke infinite architectural depth.
  */
 export default function CanvasBackdrop() {
   const canvasRef = useRef(null);
@@ -17,18 +17,16 @@ export default function CanvasBackdrop() {
     let height = (canvas.height = window.innerHeight);
 
     const mouse = { x: width / 2, y: height / 2, tx: width / 2, ty: height / 2, active: false };
-    const sparkles = [];
-    let scrollY = window.scrollY;
+    const palette = ["#ff5ca8", "#ff8f5c", "#c084fc", "#5eead4", "#f8f4ec"];
 
-    const sparklePalette = ["#ff5ca8", "#ff9666", "#facc15", "#c084fc", "#5eead4", "#f9a8d4"];
-
-    const motes = Array.from({ length: 85 }, (_, i) => ({
+    const motes = Array.from({ length: 80 }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: 1.2 + Math.random() * 2.2,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: -0.15 - Math.random() * 0.45,
-      color: sparklePalette[i % sparklePalette.length],
+      z: 0.4 + Math.random() * 1.4,
+      r: 0.9 + Math.random() * 1.8,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: -0.1 - Math.random() * 0.3,
+      color: palette[i % palette.length],
       phase: Math.random() * Math.PI * 2
     }));
 
@@ -37,52 +35,14 @@ export default function CanvasBackdrop() {
       height = canvas.height = window.innerHeight;
     };
 
-    const onScroll = () => {
-      scrollY = window.scrollY;
-    };
-
     const onMouseMove = (e) => {
       mouse.tx = e.clientX;
       mouse.ty = e.clientY;
       mouse.active = true;
-      for (let i = 0; i < 2; i++) {
-        sparkles.push({
-          x: e.clientX + (Math.random() - 0.5) * 14,
-          y: e.clientY + (Math.random() - 0.5) * 14,
-          vx: (Math.random() - 0.5) * 2.4,
-          vy: (Math.random() - 0.5) * 2.4 - 0.7,
-          life: 1,
-          decay: 0.024 + Math.random() * 0.02,
-          size: 2.5 + Math.random() * 3.5,
-          color: sparklePalette[Math.floor(Math.random() * sparklePalette.length)],
-          isStar: Math.random() > 0.45
-        });
-      }
     };
 
     window.addEventListener("resize", onResize);
-    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("mousemove", onMouseMove);
-
-    const drawFourPointStar = (x, y, radius, color, alpha) => {
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = color;
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 10;
-      ctx.beginPath();
-      for (let i = 0; i < 8; i++) {
-        const r = i % 2 === 0 ? radius : radius * 0.35;
-        const a = (i * Math.PI) / 4;
-        const px = x + Math.cos(a) * r;
-        const py = y + Math.sin(a) * r;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    };
 
     let raf;
     const render = (now) => {
@@ -90,48 +50,44 @@ export default function CanvasBackdrop() {
       const t = now * 0.001;
       ctx.clearRect(0, 0, width, height);
 
-      mouse.x += (mouse.tx - mouse.x) * 0.08;
-      mouse.y += (mouse.ty - mouse.y) * 0.08;
+      mouse.x += (mouse.tx - mouse.x) * 0.06;
+      mouse.y += (mouse.ty - mouse.y) * 0.06;
 
-      // Flowing Iridescent Wave Ribbons reactive to scroll + pointer
-      const ribbonColors = [
-        "rgba(255, 92, 168, 0.085)",
-        "rgba(255, 143, 92, 0.075)",
-        "rgba(192, 132, 252, 0.075)"
-      ];
-      for (let r = 0; r < 3; r++) {
-        ctx.beginPath();
-        const baseY = height * (0.24 + r * 0.25);
-        for (let x = 0; x <= width; x += 24) {
-          const ptrInfluence = mouse.active ? Math.sin((x - mouse.x) * 0.005) * 14 : 0;
-          const y =
-            baseY +
-            Math.sin(x * 0.0036 + t * (0.55 + r * 0.14) + scrollY * 0.002) * 44 +
-            Math.cos(x * 0.002 - t * 0.35 + r) * 24 +
-            ptrInfluence;
-          if (x === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.strokeStyle = ribbonColors[r];
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
+      const ox = (mouse.x - width * 0.5) * 0.06;
+      const oy = (mouse.y - height * 0.5) * 0.05;
+
+      // Receding Architectural Portal Frames (Perspective Corridor Illusion)
+      const frames = 6;
+      for (let f = 1; f <= frames; f++) {
+        const depth = (f + ((t * 0.18) % 1)) / frames;
+        const scale = 0.22 + depth * 0.92;
+        const fw = width * scale;
+        const fh = height * scale;
+        const fx = width * 0.5 - fw * 0.5 - ox * (1 - depth) * 2.4;
+        const fy = height * 0.5 - fh * 0.5 - oy * (1 - depth) * 2.4;
+        const alpha = Math.sin(depth * Math.PI) * 0.11;
+
+        ctx.strokeStyle =
+          f % 2 === 0 ? `rgba(255, 92, 168, ${alpha})` : `rgba(192, 132, 252, ${alpha})`;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(fx, fy, fw, fh);
       }
 
-      // Soft Colorful Pointer Aura
+      // Soft radial spotlight tracking pointer
       if (mouse.active) {
-        const glow = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 260);
-        glow.addColorStop(0, "rgba(255, 92, 168, 0.09)");
-        glow.addColorStop(0.5, "rgba(192, 132, 252, 0.045)");
+        const glow = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 300);
+        glow.addColorStop(0, "rgba(255, 92, 168, 0.08)");
+        glow.addColorStop(0.5, "rgba(168, 85, 247, 0.04)");
         glow.addColorStop(1, "transparent");
         ctx.fillStyle = glow;
         ctx.fillRect(0, 0, width, height);
       }
 
-      // Floating rising luminous bokeh motes
+      // Drifting spatial dust motes
       for (let i = 0; i < motes.length; i++) {
         const m = motes[i];
-        m.x += m.vx + Math.sin(t + m.phase) * 0.25;
-        m.y += m.vy;
+        m.x += m.vx + Math.sin(t * 0.7 + m.phase) * 0.18;
+        m.y += m.vy * m.z;
         if (m.y < -15) {
           m.y = height + 15;
           m.x = Math.random() * width;
@@ -139,39 +95,16 @@ export default function CanvasBackdrop() {
         if (m.x < -15) m.x = width + 15;
         if (m.x > width + 15) m.x = -15;
 
-        const alpha = 0.25 + 0.25 * Math.sin(t * 1.8 + m.phase);
+        const px = m.x - ox * m.z * 0.6;
+        const py = m.y - oy * m.z * 0.6;
+        const alpha = 0.2 + 0.25 * Math.sin(t * 1.4 + m.phase);
         ctx.save();
-        ctx.globalAlpha = Math.max(0.12, alpha);
+        ctx.globalAlpha = Math.max(0.1, alpha);
         ctx.fillStyle = m.color;
         ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.arc(px, py, m.r, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
-      }
-
-      // Interactive cursor star-sparks
-      for (let i = sparkles.length - 1; i >= 0; i--) {
-        const sp = sparkles[i];
-        sp.x += sp.vx;
-        sp.y += sp.vy;
-        sp.life -= sp.decay;
-        if (sp.life <= 0) {
-          sparkles.splice(i, 1);
-          continue;
-        }
-        if (sp.isStar) {
-          drawFourPointStar(sp.x, sp.y, sp.size * (0.6 + sp.life), sp.color, sp.life * 0.85);
-        } else {
-          ctx.save();
-          ctx.globalAlpha = sp.life * 0.8;
-          ctx.fillStyle = sp.color;
-          ctx.shadowColor = sp.color;
-          ctx.shadowBlur = 10;
-          ctx.beginPath();
-          ctx.arc(sp.x, sp.y, sp.size * 0.55 * sp.life, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
       }
     };
 
@@ -179,7 +112,6 @@ export default function CanvasBackdrop() {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", onResize);
-      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("mousemove", onMouseMove);
     };
   }, []);

@@ -6,7 +6,7 @@ export default function IntroPreloader({ onComplete }) {
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    const t1 = setTimeout(() => setStep(1), 240);
+    const t1 = setTimeout(() => setStep(1), 220);
     const t2 = setTimeout(() => {
       setVisible(false);
       if (onComplete) onComplete();
@@ -21,30 +21,30 @@ export default function IntroPreloader({ onComplete }) {
     <AnimatePresence>
       {visible && (
         <motion.div
-          initial={{ clipPath: "circle(120% at 50% 50%)" }}
+          initial={{ clipPath: "inset(0% 0% 0% 0%)" }}
           exit={{
-            clipPath: "circle(0% at 50% 50%)",
+            clipPath: "inset(0% 50% 0% 50%)",
             transition: { duration: 0.78, ease: [0.76, 0, 0.24, 1] }
           }}
-          className="fixed inset-0 z-[100] bg-[#0d0418] flex flex-col items-center justify-center px-6 select-none overflow-hidden"
+          className="fixed inset-0 z-[100] bg-[#080312] flex flex-col items-center justify-center px-6 select-none overflow-hidden"
         >
+          {/* Architectural Portal Arch Glow */}
           <div
-            className="absolute w-[480px] h-[480px] rounded-full blur-[120px] opacity-55"
+            className="absolute w-64 h-96 rounded-t-full border border-pink-400/20 opacity-70"
             style={{
               background:
-                "radial-gradient(circle, rgba(255,92,168,0.34), rgba(168,85,247,0.22), rgba(255,143,92,0.14), transparent 72%)"
+                "radial-gradient(circle at 50% 35%, rgba(255,77,166,0.2), rgba(168,85,247,0.08), transparent 72%)"
             }}
           />
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
             className="relative text-center space-y-4 max-w-md w-full"
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-pink-400/30 text-[11px] uppercase tracking-[0.28em] text-pink-200 font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#ff5ca8] animate-ping" />
-              Portfolio
+            <div className="text-[11px] uppercase tracking-[0.38em] text-pink-200/75 font-semibold">
+              Seven Architectural Rooms
             </div>
 
             <div className="text-4xl sm:text-5xl font-display font-bold tracking-tight text-white">
@@ -54,17 +54,17 @@ export default function IntroPreloader({ onComplete }) {
               </span>
             </div>
 
-            <div className="w-52 mx-auto h-[2px] rounded-full bg-white/10 overflow-hidden">
+            <div className="w-48 mx-auto h-[2px] rounded-full bg-white/10 overflow-hidden">
               <motion.div
                 initial={{ scaleX: 0 }}
-                animate={{ scaleX: step >= 1 ? 1 : 0.25 }}
+                animate={{ scaleX: step >= 1 ? 1 : 0.2 }}
                 transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
-                className="h-full origin-left bg-gradient-to-r from-[#ff4da6] via-[#ff8f5c] to-[#c084fc]"
+                className="h-full origin-center bg-gradient-to-r from-[#ff4da6] via-[#ff8f5c] to-[#c084fc]"
               />
             </div>
 
-            <div className="text-xs tracking-[0.2em] text-pink-200/75 uppercase">
-              Engineer · Innovator · Problem Solver
+            <div className="text-[11px] tracking-[0.24em] text-pink-200/70 uppercase">
+              Entering Spatial Portfolio
             </div>
           </motion.div>
         </motion.div>
