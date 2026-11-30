@@ -1,767 +1,290 @@
-import React, { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
-import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  Compass,
-  Copy,
-  DoorOpen,
-  ExternalLink,
-  Github,
-  Layers,
-  LayoutGrid,
-  Linkedin,
-  List,
-  Mail,
-  MapPin,
-  Search,
-  Sparkles,
-  X
-} from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence } from "framer-motion";
+import { Compass, Github, Layers, Mail } from "lucide-react";
 
 import IntroPreloader from "./components/IntroPreloader";
-import MagneticCursor from "./components/MagneticCursor";
-import MagneticButton from "./components/MagneticButton";
-import ClickShockwave from "./components/ClickShockwave";
-import CommandPalette from "./components/CommandPalette";
 import DoorPortalView from "./components/DoorPortalView";
-import ScrambleText from "./components/ScrambleText";
-import CanvasBackdrop from "./components/CanvasBackdrop";
-import BackgroundOrbs from "./components/BackgroundOrbs";
-import Hero3DCore from "./components/Hero3DCore";
-import TechMarquee from "./components/TechMarquee";
-import TiltCard from "./components/TiltCard";
-import CountUp from "./components/CountUp";
-import ProjectModal from "./components/ProjectModal";
-import { DOORS, PROFILE, PROJECTS } from "./data/portfolioData";
+import ArchiveDialog from "./components/ArchiveDialog";
+import { DoorEmblem, PenroseSeal } from "./components/PenroseSeal";
+import { DOORS, PROFILE } from "./data/portfolioData";
 
-const easeExpo = [0.16, 1, 0.3, 1];
-const HERO_SUBROLES = [
-  "Software Engineer",
-  "Full-Stack Developer",
-  "ML & AI Engineer",
-  "Data & SQL Analyst"
-];
-
-function parseDoorFromHash() {
+function parseHashState() {
   const hash = window.location.hash || "";
-  const match = hash.match(/^#\/door\/([a-z0-9-]+)$/i);
+  const match = hash.match(/^#\/door\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?$/i);
   if (match && DOORS.some((d) => d.id === match[1])) {
-    return match[1];
+    return { doorId: match[1], projectId: match[2] || null };
   }
-  return null;
+  return { doorId: null, projectId: null };
 }
 
-function MaskedReveal({ children, delay = 0 }) {
-  return (
-    <span className="inline-block overflow-hidden align-bottom">
-      <motion.span
-        initial={{ y: "115%", opacity: 0 }}
-        whileInView={{ y: "0%", opacity: 1 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.8, delay, ease: easeExpo }}
-        className="inline-block"
-      >
-        {children}
-      </motion.span>
-    </span>
-  );
-}
+function AstronomicalDial({ litIndex }) {
+  const ticks = useMemo(() => {
+    const pt = (deg, r) => {
+      const rad = ((deg - 90) * Math.PI) / 180;
+      return `${(500 + r * Math.cos(rad)).toFixed(1)} ${(500 + r * Math.sin(rad)).toFixed(1)}`;
+    };
 
-function RotatingStamp() {
+    let tickPath = "";
+    for (let i = 0; i < 180; i++) {
+      const rIn = i % 15 === 0 ? 446 : i % 5 === 0 ? 457 : 464;
+      tickPath += `M${pt(i * 2, rIn)}L${pt(i * 2, 472)}`;
+    }
+
+    const numerals = DOORS.map((door, idx) => {
+      const deg = (idx * 360) / DOORS.length;
+      const outer = pt(deg, 482);
+      const inner = pt(deg, 432);
+      const [tx, ty] = pt(deg, 412).split(" ");
+      return { id: door.id, roman: door.episode, lineD: `M${outer}L${inner}`, tx, ty };
+    });
+
+    return { tickPath, numerals };
+  }, []);
+
+  const pointerDeg = litIndex >= 0 ? (litIndex * 360) / DOORS.length : 0;
+
   return (
-    <div className="relative w-24 h-24 hidden lg:flex items-center justify-center select-none shrink-0">
-      <svg viewBox="0 0 120 120" className="w-24 h-24 animate-spin-badge">
-        <defs>
-          <path
-            id="stampCircle"
-            d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"
-          />
-        </defs>
-        <text className="fill-[#ffb3d9] text-[10.5px] uppercase tracking-[0.22em] font-semibold">
-          <textPath href="#stampCircle" startOffset="0%">
-            SEVEN DOORS • RUTVI GAUTAMI •{" "}
-          </textPath>
-        </text>
-      </svg>
-      <Sparkles className="w-5 h-5 text-[#ff8f5c] absolute" />
-    </div>
+    <svg
+      className={`dial ${litIndex >= 0 ? "is-pointing" : ""}`}
+      viewBox="0 0 1000 1000"
+      fill="none"
+      aria-hidden="true"
+      style={{ "--hand": `${pointerDeg}deg` }}
+    >
+      <g className="dial-turn">
+        <circle cx="500" cy="500" r="472" />
+        <path d={ticks.tickPath} />
+      </g>
+      <circle className="dial-faint" cx="500" cy="500" r="490" />
+      <circle className="dial-faint" cx="500" cy="500" r="338" strokeDasharray="3 11" />
+      <circle className="dial-faint" cx="500" cy="500" r="250" />
+      <path className="dial-faint" d="M500 10V990M10 500H990" strokeDasharray="2 14" />
+      <g className="dial-marks">
+        {ticks.numerals.map((n) => (
+          <g key={n.id}>
+            <path d={n.lineD} />
+            <text x={n.tx} y={n.ty}>
+              {n.roman}
+            </text>
+          </g>
+        ))}
+      </g>
+      <g className="dial-hand">
+        <path d="M500 500V96" />
+        <path d="m490 118 10-26 10 26" />
+        <circle cx="500" cy="500" r="7" />
+      </g>
+    </svg>
   );
 }
 
 export default function App() {
-  const [activeDoor, setActiveDoor] = useState(parseDoorFromHash);
-  const [atlasOpen, setAtlasOpen] = useState(false);
-  const [filter, setFilter] = useState("All");
-  const [projectView, setProjectView] = useState("index");
-  const [hoveredIdx, setHoveredIdx] = useState(0);
-  const [selectedProject, setSelectedProject] = useState(null);
-  const [copiedEmail, setCopiedEmail] = useState(false);
-  const [roleIdx, setRoleIdx] = useState(0);
-  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [route, setRoute] = useState(parseHashState);
+  const [litIdx, setLitIdx] = useState(-1);
+  const [hoverLocked, setHoverLocked] = useState(false);
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const timerRef = useRef(null);
 
-  const heroRef = useRef(null);
-  const { scrollY, scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 28, restDelta: 0.001 });
-  const scrollVelocity = useVelocity(scrollY);
-  const smoothVelocity = useSpring(scrollVelocity, { damping: 42, stiffness: 300 });
-  const marqueeSkew = useTransform(smoothVelocity, [-1800, 1800], [-7, 7]);
-  const scrollRibbonLeft = useTransform(scrollYProgress, [0, 1], ["0%", "-26%"]);
-  const scrollRibbonRight = useTransform(scrollYProgress, [0, 1], ["-26%", "0%"]);
-
-  const navigateDoor = (doorId) => {
-    setAtlasOpen(false);
-    const targetHash = doorId ? `#/door/${doorId}` : "#/";
-    if (window.location.hash !== targetHash) {
-      window.location.hash = targetHash;
+  const navigateDoor = (doorId, projectId = null) => {
+    setArchiveOpen(false);
+    const nextHash = doorId
+      ? projectId
+        ? `#/door/${doorId}/${projectId}`
+        : `#/door/${doorId}`
+      : "#/";
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
     }
-    setActiveDoor(doorId);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setRoute({ doorId, projectId });
   };
 
   useEffect(() => {
-    const onHashChange = () => {
-      setActiveDoor(parseDoorFromHash());
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    const onHash = () => setRoute(parseHashState());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  // Gentle auto-cycle across the 7 doors on the Colonnade hub (exact 4.8s rhythm from home.js)
+  useEffect(() => {
+    if (route.doorId || hoverLocked) {
+      clearTimeout(timerRef.current);
+      return;
+    }
+    timerRef.current = setTimeout(() => {
+      setLitIdx((prev) => (prev + 1) % DOORS.length);
+    }, 4800);
+    return () => clearTimeout(timerRef.current);
+  }, [route.doorId, hoverLocked, litIdx]);
+
+  // Global keyboard shortcut (Ctrl+K or '/' opens Archive Dialog)
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setArchiveOpen((o) => !o);
+      }
     };
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setRoleIdx((prev) => (prev + 1) % HERO_SUBROLES.length);
-    }, 2400);
-    return () => clearInterval(interval);
-  }, []);
-
-  const categories = ["All", "Full-Stack", "Data Analytics", "AI & ML", "Creative Web"];
-  const visibleProjects =
-    filter === "All" ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
-  const activePreview = visibleProjects[Math.min(hoveredIdx, visibleProjects.length - 1)] || visibleProjects[0];
-
-  const copyEmail = () => {
-    navigator.clipboard.writeText(PROFILE.email);
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2000);
-  };
+  const litDoor = litIdx >= 0 ? DOORS[litIdx] : null;
+  const captionKey = litDoor ? litDoor.id : "default";
+  const captionLabel = litDoor
+    ? `${litDoor.episode} · ${litDoor.title.toUpperCase()} · ${litDoor.itemCountLabel.toUpperCase()}`
+    : "SEVEN REWRITTEN DISCIPLINES";
+  const captionLines = litDoor
+    ? litDoor.poeticLines
+    : ["Seven doors, seven architectures of engineering.", "Open any one, and step inside the work."];
 
   return (
-    <div className="relative min-h-screen bg-[#0d0418] text-[#fff6fb] overflow-x-hidden">
+    <>
       <IntroPreloader />
-      <MagneticCursor />
-      <ClickShockwave />
-      <CommandPalette
-        open={paletteOpen}
-        onClose={setPaletteOpen}
-        onSelectProject={(p) => setSelectedProject(p)}
-        onNavigateDoor={navigateDoor}
-      />
 
-      {/* Top Prismatic Scroll Progress Line */}
-      <motion.div
-        style={{ scaleX }}
-        className="fixed top-0 left-0 right-0 h-[3px] origin-left z-50 bg-gradient-to-r from-[#ff4da6] via-[#ff8f5c] via-[#facc15] to-[#c084fc] shadow-[0_0_16px_rgba(255,77,166,0.8)]"
-      />
-
-      <BackgroundOrbs />
-      <CanvasBackdrop />
-
-      {/* Minimalist Architectural Top Bar */}
-      <motion.header
-        initial={{ y: -32, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.9, delay: 1.05, ease: easeExpo }}
-        className="fixed top-5 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-6xl velvet-panel rounded-full px-5 py-2.5 flex items-center justify-between shadow-2xl"
-      >
-        <button
-          onClick={() => navigateDoor(null)}
-          className="flex items-center gap-2.5 group cursor-pointer"
-          data-magnetic
-        >
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#ff4da6] via-[#ff8f5c] to-[#c084fc] flex items-center justify-center font-display font-bold text-white text-xs shadow-lg shadow-pink-500/30 group-hover:rotate-12 transition-transform">
-            RG
-          </div>
-          <span className="font-display font-bold text-sm sm:text-base tracking-tight text-white">
-            Rutvi <span className="font-editorial italic font-semibold text-rose-gold">Gautami</span>
-          </span>
-        </button>
-
-        {/* Room Quick Links */}
-        <nav className="hidden lg:flex items-center gap-5 text-xs font-semibold tracking-wide text-pink-100/80">
-          <button
-            onClick={() => navigateDoor(null)}
-            className={`hover:text-[#ff78bc] transition cursor-pointer ${!activeDoor ? "text-[#ff78bc]" : ""}`}
-          >
-            <ScrambleText text="Atrium (00)" />
-          </button>
-          <button
-            onClick={() => navigateDoor("roles")}
-            className={`hover:text-[#ff78bc] transition cursor-pointer ${activeDoor === "roles" ? "text-[#ff78bc]" : ""}`}
-          >
-            <ScrambleText text="01 · Roles" />
-          </button>
-          <button
-            onClick={() => navigateDoor("systems")}
-            className={`hover:text-[#ff78bc] transition cursor-pointer ${activeDoor === "systems" ? "text-[#ff78bc]" : ""}`}
-          >
-            <ScrambleText text="02 · Systems" />
-          </button>
-          <button
-            onClick={() => navigateDoor("intelligence")}
-            className={`hover:text-[#ff78bc] transition cursor-pointer ${activeDoor === "intelligence" ? "text-[#ff78bc]" : ""}`}
-          >
-            <ScrambleText text="03 · AI & ML" />
-          </button>
-          <button
-            onClick={() => navigateDoor("evidence")}
-            className={`hover:text-[#ff78bc] transition cursor-pointer ${activeDoor === "evidence" ? "text-[#ff78bc]" : ""}`}
-          >
-            <ScrambleText text="04 · Data" />
-          </button>
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setAtlasOpen(true)}
-            data-magnetic
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-pink-400/25 text-xs font-semibold text-pink-100 hover:border-[#ff5ca8] hover:text-white transition cursor-pointer"
-          >
-            <DoorOpen className="w-3.5 h-3.5 text-[#ff8f5c]" />
-            <span>All 7 Doors</span>
-          </button>
-          <button
-            onClick={() => setPaletteOpen(true)}
-            data-magnetic
-            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/5 border border-pink-400/25 text-xs text-pink-100 hover:border-[#ff5ca8] hover:text-white transition cursor-pointer"
-            title="Quick Teleport (Ctrl+K)"
-          >
-            <Search className="w-3.5 h-3.5 text-[#ff5ca8]" />
-          </button>
-          <MagneticButton
-            href={PROFILE.github}
-            target="_blank"
-            rel="noreferrer"
-            className="hidden sm:inline-flex p-2 rounded-full bg-white/5 border border-pink-400/20 text-pink-100 hover:text-white hover:border-[#ff5ca8] transition"
-          >
-            <Github className="w-4 h-4" />
-          </MagneticButton>
-          <MagneticButton
-            onClick={() => navigateDoor("connect")}
-            className="px-4 py-2 rounded-full bg-gradient-to-r from-[#ff4da6] via-[#ff7b5c] to-[#c084fc] text-white font-bold text-xs shadow-lg shadow-pink-500/25 cursor-pointer"
-          >
-            Connect
-          </MagneticButton>
-        </div>
-      </motion.header>
-
-      {/* Full-Screen Portal Atlas Overlay ("All 7 Doors" Menu) */}
-      <AnimatePresence>
-        {atlasOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[80] bg-[#090312]/92 backdrop-blur-xl overflow-y-auto p-6 sm:p-10"
-          >
-            <div className="max-w-6xl mx-auto space-y-8">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-xs uppercase tracking-[0.28em] text-[#ff8f5c] font-bold">
-                    Spatial Directory
-                  </div>
-                  <h2 className="text-3xl sm:text-4xl font-display font-bold text-white mt-1">
-                    Seven Doors of Rutvi's Work
-                  </h2>
-                </div>
-                <button
-                  onClick={() => setAtlasOpen(false)}
-                  className="p-3 rounded-full velvet-panel border border-pink-400/30 text-white hover:border-[#ff5ca8] cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <button
-                  onClick={() => navigateDoor(null)}
-                  className="text-left velvet-panel rounded-3xl p-6 border border-pink-400/25 hover:border-[#ff5ca8] transition space-y-2 cursor-pointer"
-                >
-                  <div className="text-xs font-mono text-[#ff8f5c]">00 // HUB</div>
-                  <div className="text-xl font-display font-bold text-white">Central Atrium</div>
-                  <p className="text-xs text-pink-200/75">Landing view, 3D core &amp; full curated index.</p>
-                </button>
-
-                {DOORS.map((d) => (
-                  <button
-                    key={d.id}
-                    onClick={() => navigateDoor(d.id)}
-                    className={`text-left velvet-panel rounded-3xl p-6 border border-pink-300/20 ${d.borderGlow} transition space-y-2 cursor-pointer`}
-                  >
-                    <div className="text-xs font-mono text-[#ffb3d9]">
-                      {d.num} // {d.dimension.toUpperCase()}
-                    </div>
-                    <div className="text-xl font-display font-bold text-white">{d.name}</div>
-                    <p className="text-xs text-pink-200/75">{d.subtitle}</p>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <main className="relative z-20 max-w-6xl mx-auto px-4 sm:px-6">
-        <AnimatePresence mode="wait">
-          {activeDoor ? (
-            <DoorPortalView
-              key={activeDoor}
-              doorId={activeDoor}
-              onNavigateDoor={navigateDoor}
-              onSelectProject={setSelectedProject}
-            />
-          ) : (
-            <motion.div
-              key="atrium"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.45 }}
+      {route.doorId ? (
+        <DoorPortalView
+          key={route.doorId}
+          doorId={route.doorId}
+          initialProjectId={route.projectId}
+          onNavigateDoor={navigateDoor}
+          onOpenArchive={() => setArchiveOpen(true)}
+        />
+      ) : (
+        <main className="home-shell">
+          {/* Top-Right Minimal Utility Toolbar */}
+          <div className="toolbar">
+            <button
+              type="button"
+              onClick={() => setArchiveOpen(true)}
+              className="icon-action"
+              title="Browse Archive & Projects (Ctrl+K)"
+              aria-label="Browse Archive"
             >
-              {/* 00 // CENTRAL ATRIUM HERO */}
-              <section
-                id="top"
-                ref={heroRef}
-                className="snap-chapter relative min-h-screen flex flex-col justify-center pt-28 pb-10"
-              >
-                <div className="grid lg:grid-cols-12 gap-10 items-center">
-                  <div className="lg:col-span-7 space-y-6">
-                    <div className="flex flex-wrap items-center gap-3 text-xs tracking-widest uppercase">
-                      <span className="font-mono text-pink-200/75">00 // Central Atrium · CSE '28</span>
-                      <span className="text-pink-400/40">•</span>
-                      <span className="inline-flex items-center gap-2 text-[#ff8fc7] font-semibold">
-                        <span className="w-2 h-2 rounded-full bg-[#ff4da6] animate-pulse" />
-                        <AnimatePresence mode="wait">
-                          <motion.span
-                            key={roleIdx}
-                            initial={{ y: 8, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1 }}
-                            exit={{ y: -8, opacity: 0 }}
-                            transition={{ duration: 0.35 }}
-                          >
-                            {HERO_SUBROLES[roleIdx]}
-                          </motion.span>
-                        </AnimatePresence>
-                      </span>
-                    </div>
+              <Layers className="w-[18px] h-[18px]" strokeWidth={1.3} />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateDoor("roles")}
+              className="icon-action"
+              title="Career Roles & Fit"
+              aria-label="Career Roles"
+            >
+              <Compass className="w-[18px] h-[18px]" strokeWidth={1.3} />
+            </button>
+            <a
+              href={PROFILE.github}
+              target="_blank"
+              rel="noreferrer"
+              className="icon-action"
+              title="GitHub"
+              aria-label="GitHub"
+            >
+              <Github className="w-[18px] h-[18px]" strokeWidth={1.3} />
+            </a>
+            <button
+              type="button"
+              onClick={() => navigateDoor("threshold")}
+              className="icon-action"
+              title="Contact Threshold"
+              aria-label="Contact"
+            >
+              <Mail className="w-[18px] h-[18px]" strokeWidth={1.3} />
+            </button>
+          </div>
 
-                    <h1 className="text-4xl sm:text-6xl lg:text-[4.1rem] font-display font-bold leading-[1.03] tracking-tight text-white">
-                      <MaskedReveal delay={1.12}>Seven Rooms. </MaskedReveal>
-                      <MaskedReveal delay={1.2}>
-                        <span className="font-editorial italic font-bold text-gradient pr-1">
-                          One Craft:
-                        </span>{" "}
-                      </MaskedReveal>
-                      <br className="hidden sm:block" />
-                      <MaskedReveal delay={1.28}>Software, ML &amp; Data Systems.</MaskedReveal>
-                    </h1>
+          {/* Center Monumental Brand & Penrose Seal */}
+          <header className="hero-brand">
+            <button
+              type="button"
+              onClick={() => {
+                setHoverLocked(false);
+                setLitIdx(-1);
+              }}
+              className="seal-btn"
+              aria-label={PROFILE.name}
+            >
+              <PenroseSeal className="seal" animated />
+            </button>
+            <p className="hero-eyebrow">SYSTEMS · INTELLIGENCE · DATA · FIELD</p>
+            <h1 className="hero-title">{PROFILE.name}</h1>
+          </header>
 
-                    <motion.p
-                      initial={{ opacity: 0, y: 18 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.9, delay: 1.38, ease: easeExpo }}
-                      className="text-pink-100/85 text-base sm:text-lg leading-relaxed max-w-xl"
-                    >
-                      I'm <strong className="text-white">Rutvi Gautami</strong> — Computer Science undergraduate at
-                      Darshan University (<span className="text-[#ff78bc] font-bold">8.64 CGPA</span>) and Teaching Assistant for T-SQL &amp; Data Structures. Step through any architectural portal below to explore my work across Software Engineering, AI/ML, and Data Analytics.
-                    </motion.p>
+          {/* The Stage: Rotating Brass Dial + Horizon Floor Grid + 7 Arched Doors */}
+          <div className="stage">
+            <AstronomicalDial litIndex={litIdx} />
+            <div className="floor" aria-hidden="true" />
 
-                    <motion.div
-                      initial={{ opacity: 0, y: 16 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.8, delay: 1.46, ease: easeExpo }}
-                      className="flex flex-wrap items-center gap-3.5 pt-1"
-                    >
-                      <MagneticButton
-                        href="#doors"
-                        className="px-6 py-3.5 rounded-full bg-gradient-to-r from-[#ff4da6] via-[#ff7b5c] to-[#c084fc] text-white font-bold text-sm shadow-xl shadow-pink-500/25"
-                      >
-                        Enter the Seven Doors <ArrowUpRight className="w-4 h-4" />
-                      </MagneticButton>
-                      <MagneticButton
-                        onClick={() => navigateDoor("roles")}
-                        className="px-6 py-3.5 rounded-full velvet-panel border border-pink-400/35 text-white font-semibold text-sm cursor-pointer"
-                      >
-                        Role Fit Matrix <ArrowRight className="w-4 h-4 text-[#ff78bc]" />
-                      </MagneticButton>
-                      <MagneticButton
-                        href={PROFILE.techfestDrive}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="px-5 py-3.5 rounded-full velvet-panel border border-purple-400/35 text-white font-semibold text-sm"
-                      >
-                        <Sparkles className="w-4 h-4 text-[#ff8f5c]" /> TechFest Drive
-                      </MagneticButton>
-                    </motion.div>
-                  </div>
-
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 1.1, delay: 1.15, ease: easeExpo }}
-                    className="lg:col-span-5 flex flex-col items-center justify-center"
+            <nav
+              className="colonnade"
+              aria-label="Seven Architectural Series"
+              onPointerLeave={() => setHoverLocked(false)}
+            >
+              {DOORS.map((door, idx) => {
+                const isLit = idx === litIdx;
+                return (
+                  <button
+                    key={door.id}
+                    type="button"
+                    onClick={() => navigateDoor(door.id)}
+                    onPointerEnter={(e) => {
+                      if (e.pointerType !== "touch") {
+                        setHoverLocked(true);
+                        setLitIdx(idx);
+                      }
+                    }}
+                    onFocus={() => {
+                      setHoverLocked(true);
+                      setLitIdx(idx);
+                    }}
+                    onBlur={() => setHoverLocked(false)}
+                    className={`door ${isLit ? "is-lit" : ""}`}
+                    style={{ "--tone": door.tone }}
+                    aria-label={`${door.episode} · ${door.title}`}
                   >
-                    <div className="animate-float-slow">
-                      <Hero3DCore />
-                    </div>
-                    <div className="flex items-center gap-4 -mt-2">
-                      <RotatingStamp />
-                      <div className="velvet-panel rounded-2xl px-4 py-2.5 border border-pink-300/20 text-left text-xs space-y-0.5">
-                        <div className="font-semibold text-white">Interactive Multi-Room Exhibition</div>
-                        <div className="text-pink-200/75">Select any door or press Ctrl+K</div>
-                      </div>
-                    </div>
-                  </motion.div>
-                </div>
-
-                <motion.a
-                  href="#doors"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 0.8, y: [0, 6, 0] }}
-                  transition={{ opacity: { delay: 1.7 }, y: { duration: 2.2, repeat: Infinity } }}
-                  className="mt-8 self-center inline-flex flex-col items-center gap-1.5 text-[11px] uppercase tracking-[0.28em] text-pink-200/70 hover:text-[#ff78bc] transition"
-                >
-                  <span>Step Into The Archive</span>
-                  <ArrowDown className="w-3.5 h-3.5" />
-                </motion.a>
-              </section>
-
-              {/* THE SEVEN ARCHITECTURAL DOORS GALLERY */}
-              <section id="doors" className="snap-chapter min-h-screen flex flex-col justify-center py-20 space-y-10">
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                  <div className="space-y-2">
-                    <span className="text-xs uppercase tracking-[0.28em] text-[#ff78bc] flex items-center gap-2 font-bold">
-                      <Compass className="w-4 h-4" /> Portal Directory
+                    <span className="door-light" aria-hidden="true" />
+                    <span className="door-number" aria-hidden="true">
+                      {door.episode}
                     </span>
-                    <h2 className="text-3xl sm:text-5xl font-display font-bold text-white">
-                      <MaskedReveal>Seven Doors, </MaskedReveal>
-                      <MaskedReveal delay={0.08}>
-                        <span className="font-editorial italic font-bold text-gradient">Seven Rooms</span>
-                      </MaskedReveal>
-                    </h2>
-                    <p className="text-sm sm:text-base text-pink-100/75 max-w-2xl">
-                      Open any portal arch to step inside its dedicated exhibition room, interactive demos, and architecture deep-dives.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                  {DOORS.map((door, idx) => (
-                    <motion.div
-                      key={door.id}
-                      initial={{ opacity: 0, y: 24 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.15 }}
-                      transition={{ duration: 0.55, delay: idx * 0.05, ease: easeExpo }}
-                    >
-                      <TiltCard
-                        onClick={() => navigateDoor(door.id)}
-                        dataCursor={`Enter ${door.num}`}
-                        className={`h-full min-h-[260px] velvet-panel rounded-t-[110px] rounded-b-3xl p-6 cursor-pointer border border-pink-300/20 ${door.borderGlow} transition flex flex-col justify-between group`}
-                      >
-                        {/* Architectural Portal Halo Inside Arch */}
-                        <div
-                          className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 w-28 h-28 rounded-full blur-2xl opacity-45 group-hover:opacity-90 transition-opacity"
-                          style={{ background: door.aura }}
-                        />
-
-                        <div className="relative z-10 text-center pt-3 space-y-2">
-                          <div className="text-[11px] font-mono uppercase tracking-[0.26em] text-[#ffb3d9]">
-                            Door {door.num} · {door.dimension}
-                          </div>
-                          <h3 className="text-xl font-display font-bold text-white group-hover:text-gradient transition">
-                            {door.name}
-                          </h3>
-                          <p className="text-xs text-pink-200/75 font-medium">{door.subtitle}</p>
-                        </div>
-
-                        <div className="relative z-10 space-y-3 pt-4 border-t border-pink-300/15">
-                          <p className="text-xs text-pink-50/80 leading-relaxed">{door.summary}</p>
-                          <div className="flex items-center justify-between text-xs font-bold text-[#ff8f5c]">
-                            <span>Enter Room</span>
-                            <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                          </div>
-                        </div>
-                      </TiltCard>
-                    </motion.div>
-                  ))}
-                </div>
-              </section>
-
-              {/* KINETIC STATEMENT & METRICS OVERVIEW */}
-              <section className="snap-chapter py-16 space-y-12">
-                <div className="-mx-4 sm:-mx-6 overflow-hidden py-3 space-y-2 select-none">
-                  <motion.div
-                    style={{ x: scrollRibbonLeft }}
-                    className="whitespace-nowrap font-display font-extrabold text-4xl sm:text-5xl uppercase tracking-tight stroke-text-faint"
-                  >
-                    SOFTWARE ENGINEER · FULL-STACK SYSTEMS · ML &amp; AI ARCHITECT · DATA ANALYST · SOFTWARE ENGINEER · FULL-STACK SYSTEMS ·
-                  </motion.div>
-                  <motion.div
-                    style={{ x: scrollRibbonRight }}
-                    className="whitespace-nowrap font-editorial italic font-bold text-4xl sm:text-5xl tracking-wide text-gradient opacity-80"
-                  >
-                    8.64 CGPA · Teaching Assistant · 91.34% SVM Accuracy · SIH 2026 · SQL &amp; SciPy Analytics · React &amp; ASP.NET Core ·
-                  </motion.div>
-                </div>
-
-                <motion.div style={{ skewX: marqueeSkew }}>
-                  <TechMarquee />
-                </motion.div>
-
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                  {[
-                    { label: "B.Tech CSE CGPA", target: 8.64, decimals: 2, suffix: " / 10", accent: "text-rose-gold" },
-                    { label: "Teaching Assistant", target: 12, decimals: 0, suffix: " Months", accent: "text-[#e879f9]" },
-                    { label: "SVM Model Accuracy", target: 91.34, decimals: 2, suffix: "%", accent: "text-[#5eead4]" },
-                    { label: "Major Systems Built", target: 8, decimals: 0, suffix: "+ Apps", accent: "text-[#ff9c70]" }
-                  ].map((st, idx) => (
-                    <motion.div
-                      key={st.label}
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.3 }}
-                      transition={{ duration: 0.6, delay: idx * 0.08, ease: easeExpo }}
-                      className="prism-border velvet-panel rounded-3xl p-6 text-center"
-                    >
-                      <div className={`text-3xl sm:text-4xl font-display font-bold ${st.accent}`}>
-                        <CountUp target={st.target} decimals={st.decimals} suffix={st.suffix} />
-                      </div>
-                      <div className="text-xs text-pink-100/75 mt-1.5 font-medium">{st.label}</div>
-                    </motion.div>
-                  ))}
-                </div>
-              </section>
-
-              {/* COMPLETE CURATED INDEX IN ATRIUM FOR ONE-PAGE SCROLLING */}
-              <section id="projects" className="snap-chapter min-h-screen flex flex-col justify-center py-20 space-y-7">
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                  <div className="space-y-1.5">
-                    <span className="text-xs uppercase tracking-[0.28em] text-[#ff78bc] font-bold">
-                      Quick Archive Index
+                    <span className="door-emblem" aria-hidden="true">
+                      <DoorEmblem doorId={door.id} />
                     </span>
-                    <h2 className="text-3xl sm:text-5xl font-display font-bold text-white">
-                      <MaskedReveal>All Selected </MaskedReveal>
-                      <MaskedReveal delay={0.08}>
-                        <span className="font-editorial italic font-bold text-gradient">Works</span>
-                      </MaskedReveal>
-                    </h2>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex flex-wrap gap-1.5 velvet-panel p-1.5 rounded-full">
-                      {categories.map((cat) => {
-                        const active = filter === cat;
-                        return (
-                          <button
-                            key={cat}
-                            onClick={() => { setFilter(cat); setHoveredIdx(0); }}
-                            className={`relative px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
-                              active ? "text-[#140520]" : "text-pink-100 hover:text-white"
-                            }`}
-                          >
-                            {active && (
-                              <motion.span
-                                layoutId="atriumFilterPill"
-                                transition={{ type: "spring", stiffness: 360, damping: 28 }}
-                                className="absolute inset-0 rounded-full bg-gradient-to-r from-[#ff4da6] to-[#ff8f5c] shadow-lg"
-                              />
-                            )}
-                            <span className="relative z-10">{cat}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <div className="flex items-center gap-1 velvet-panel p-1 rounded-full">
-                      <button
-                        onClick={() => setProjectView("index")}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
-                          projectView === "index" ? "bg-pink-500/25 text-white" : "text-pink-200/70"
-                        }`}
-                      >
-                        <List className="w-3.5 h-3.5" /> Index
-                      </button>
-                      <button
-                        onClick={() => setProjectView("grid")}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
-                          projectView === "grid" ? "bg-pink-500/25 text-white" : "text-pink-200/70"
-                        }`}
-                      >
-                        <LayoutGrid className="w-3.5 h-3.5" /> Grid
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {projectView === "index" && activePreview ? (
-                  <div className="grid lg:grid-cols-12 gap-8 items-start">
-                    <div className="lg:col-span-7 divide-y divide-pink-300/15 border-y border-pink-300/15">
-                      {visibleProjects.map((proj, idx) => {
-                        const isActive = proj.id === activePreview.id;
-                        return (
-                          <div
-                            key={proj.id}
-                            onMouseEnter={() => setHoveredIdx(idx)}
-                            onClick={() => setSelectedProject(proj)}
-                            data-cursor="Open ✦"
-                            className={`flex items-center justify-between gap-4 py-4 px-3 rounded-xl cursor-pointer transition-colors ${
-                              isActive ? "bg-pink-500/10" : "hover:bg-white/[0.03]"
-                            }`}
-                          >
-                            <div className="flex items-center gap-4 min-w-0">
-                              <span className={`text-xs font-mono font-bold ${isActive ? "text-[#ff5ca8]" : "text-pink-200/45"}`}>
-                                {String(idx + 1).padStart(2, "0")}
-                              </span>
-                              <div className="min-w-0">
-                                <h3 className="font-display font-bold text-base sm:text-lg text-white truncate">
-                                  {proj.title}
-                                </h3>
-                                <p className="text-xs text-pink-200/70 truncate">
-                                  {proj.category} · {proj.subtitle}
-                                </p>
-                              </div>
-                            </div>
-                            <ArrowUpRight className={`w-4 h-4 shrink-0 ${isActive ? "text-[#ff8f5c]" : "text-pink-200/50"}`} />
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    <div className="lg:col-span-5 lg:sticky lg:top-28">
-                      <AnimatePresence mode="wait">
-                        <motion.div
-                          key={activePreview.id}
-                          initial={{ opacity: 0, y: 12 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -10 }}
-                          transition={{ duration: 0.3, ease: easeExpo }}
-                          className={`prism-border velvet-panel rounded-3xl p-6 space-y-4 bg-gradient-to-br ${activePreview.gradient}`}
-                        >
-                          <span className="inline-block text-[11px] font-semibold px-3 py-1 rounded-full bg-[#1a082f]/80 text-[#ffb3d9] border border-[#ff5ca8]/35">
-                            {activePreview.badge}
-                          </span>
-                          <h3 className="text-xl font-display font-bold text-white">{activePreview.title}</h3>
-                          <p className="text-sm text-pink-50/85 leading-relaxed">{activePreview.summary}</p>
-                          <div className="rounded-2xl bg-[#140724]/80 border border-pink-400/20 p-3.5 space-y-1">
-                            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#ff8f5c]">
-                              <Layers className="w-3.5 h-3.5" /> Architecture Flow
-                            </div>
-                            <p className="text-xs font-mono text-pink-100/85">{activePreview.architecture}</p>
-                          </div>
-                          <div className="flex flex-wrap gap-2.5 pt-1">
-                            <MagneticButton
-                              onClick={() => setSelectedProject(activePreview)}
-                              className="px-4 py-2 rounded-full bg-gradient-to-r from-[#ff4da6] to-[#ff8f5c] text-white font-bold text-xs cursor-pointer"
-                            >
-                              Full Details <ArrowUpRight className="w-3.5 h-3.5" />
-                            </MagneticButton>
-                            {activePreview.liveUrl && (
-                              <MagneticButton
-                                href={activePreview.liveUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="px-4 py-2 rounded-full velvet-panel border border-pink-400/35 text-white font-semibold text-xs"
-                              >
-                                Live Demo <ExternalLink className="w-3.5 h-3.5 text-[#ff8f5c]" />
-                              </MagneticButton>
-                            )}
-                          </div>
-                        </motion.div>
-                      </AnimatePresence>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {visibleProjects.map((proj) => (
-                      <TiltCard
-                        key={proj.id}
-                        onClick={() => setSelectedProject(proj)}
-                        dataCursor="Inspect ✦"
-                        className={`h-full velvet-panel rounded-3xl p-6 cursor-pointer border border-pink-300/20 ${proj.borderAccent} bg-gradient-to-br ${proj.gradient} flex flex-col justify-between`}
-                      >
-                        <div className="space-y-3">
-                          <span className="inline-block text-[11px] font-semibold px-3 py-1 rounded-full bg-[#1a082f]/80 text-[#ffb3d9] border border-[#ff5ca8]/35">
-                            {proj.badge}
-                          </span>
-                          <h3 className="text-lg font-display font-bold text-white">{proj.title}</h3>
-                          <p className="text-sm text-pink-50/85 leading-relaxed">{proj.summary}</p>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5 mt-4 pt-3 border-t border-pink-300/15">
-                          {proj.stack.slice(0, 4).map((t) => (
-                            <span key={t} className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/5 text-pink-100">
-                              {t}
-                            </span>
-                          ))}
-                        </div>
-                      </TiltCard>
-                    ))}
-                  </div>
-                )}
-              </section>
-
-              {/* ATRIUM CONTACT THRESHOLD */}
-              <section id="contact" className="snap-chapter py-16">
-                <div className="prism-border velvet-panel rounded-3xl p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-                  <div className="space-y-3 max-w-xl">
-                    <span className="text-xs uppercase tracking-[0.28em] text-[#ffb3d9] font-bold">
-                      Door 07 · The Threshold
+                    <h2 className="door-name">{door.shortTitle}</h2>
+                    <span className="door-count" aria-hidden="true">
+                      {door.itemCountLabel}
                     </span>
-                    <h2 className="text-3xl sm:text-4xl font-display font-bold text-white leading-tight">
-                      Ready for{" "}
-                      <span className="font-editorial italic font-bold text-gradient">
-                        Software, Full-Stack, ML &amp; Data
-                      </span>{" "}
-                      Roles
-                    </h2>
-                    <p className="text-sm text-pink-100/80 flex items-center gap-2">
-                      <MapPin className="w-4 h-4 text-[#ff5ca8]" /> {PROFILE.location} • {PROFILE.phone}
-                    </p>
-                  </div>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
 
-                  <div className="flex flex-wrap gap-3">
-                    <MagneticButton
-                      onClick={copyEmail}
-                      className="px-5 py-3.5 rounded-full bg-gradient-to-r from-[#ff4da6] via-[#ff7b5c] to-[#c084fc] text-white font-bold text-sm cursor-pointer"
-                    >
-                      {copiedEmail ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                      {copiedEmail ? "Email Copied!" : PROFILE.email}
-                    </MagneticButton>
-                    <MagneticButton
-                      href={`mailto:${PROFILE.email}`}
-                      className="px-5 py-3.5 rounded-full velvet-panel border border-pink-300/30 text-white font-semibold text-sm"
-                    >
-                      <Mail className="w-4 h-4 text-[#ff8f5c]" /> Mail
-                    </MagneticButton>
-                    <MagneticButton
-                      href={PROFILE.linkedin}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="px-5 py-3.5 rounded-full velvet-panel border border-pink-300/30 text-white font-semibold text-sm"
-                    >
-                      LinkedIn <ExternalLink className="w-4 h-4 text-[#ff8f5c]" />
-                    </MagneticButton>
-                  </div>
-                </div>
-              </section>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </main>
+          {/* Cross-Fading Poetic Stanza Caption */}
+          <section className="caption" aria-live="polite">
+            <div key={captionKey} className="caption-enter">
+              <p className="caption-label">{captionLabel}</p>
+              <p className="caption-text">
+                {captionLines[0]}
+                <br />
+                {captionLines[1]}
+              </p>
+            </div>
+          </section>
 
-      <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
-    </div>
+          <footer className="home-footer">
+            2026 © DESIGN / CODE BY {PROFILE.name.toUpperCase()} · {PROFILE.institution}
+          </footer>
+        </main>
+      )}
+
+      <AnimatePresence>
+        <ArchiveDialog
+          open={archiveOpen}
+          onClose={() => setArchiveOpen(false)}
+          activeDoorId={route.doorId}
+          onSelectDoor={navigateDoor}
+          onSelectProject={(proj) => navigateDoor(proj.doorId, proj.id)}
+        />
+      </AnimatePresence>
+    </>
   );
 }
