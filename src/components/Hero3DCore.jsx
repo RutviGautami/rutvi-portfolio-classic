@@ -1,9 +1,8 @@
 import React, { useEffect, useRef } from "react";
 
 /**
- * 60fps Dual Nested 3D Gyroscope Core:
- * Outer Icosahedron + Counter-Rotating Inner Octahedron + 3 Orbital Energy Rings
- * with HUD calibration reticle ticks and pointer-driven inertia.
+ * Aetherial Celestial Astrolabe & Gold-Prism Core rendered at 60fps.
+ * Features sculpted orbital rings, pearl-gold star vertices, and smooth cursor inertia.
  */
 export default function Hero3DCore() {
   const canvasRef = useRef(null);
@@ -13,70 +12,46 @@ export default function Hero3DCore() {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
 
-    const size = 300;
+    const size = 340;
     canvas.width = size;
     canvas.height = size;
 
-    // Outer Icosahedron vertices
     const phi = (1 + Math.sqrt(5)) / 2;
-    const rawIco = [
+    const rawVertices = [
       [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
       [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
       [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1]
     ];
-    const icoVerts = rawIco.map(([x, y, z]) => {
+
+    const vertices = rawVertices.map(([x, y, z]) => {
       const len = Math.hypot(x, y, z);
       return [x / len, y / len, z / len];
     });
-    const icoEdges = [];
-    for (let i = 0; i < icoVerts.length; i++) {
-      for (let j = i + 1; j < icoVerts.length; j++) {
+
+    const edges = [];
+    for (let i = 0; i < vertices.length; i++) {
+      for (let j = i + 1; j < vertices.length; j++) {
         const d = Math.hypot(
-          icoVerts[i][0] - icoVerts[j][0],
-          icoVerts[i][1] - icoVerts[j][1],
-          icoVerts[i][2] - icoVerts[j][2]
+          vertices[i][0] - vertices[j][0],
+          vertices[i][1] - vertices[j][1],
+          vertices[i][2] - vertices[j][2]
         );
-        if (d < 1.15) icoEdges.push([i, j]);
+        if (d < 1.15) edges.push([i, j]);
       }
     }
 
-    // Inner Octahedron vertices (counter-rotating core)
-    const octVerts = [
-      [1, 0, 0], [-1, 0, 0],
-      [0, 1, 0], [0, -1, 0],
-      [0, 0, 1], [0, 0, -1]
-    ];
-    const octEdges = [
-      [0, 2], [0, 3], [0, 4], [0, 5],
-      [1, 2], [1, 3], [1, 4], [1, 5],
-      [2, 4], [4, 3], [3, 5], [5, 2]
-    ];
-
-    let angleX = 0.4;
-    let angleY = 0.2;
-    let targetVelX = 0.008;
-    let targetVelY = 0.012;
+    let angleX = 0.35;
+    let angleY = 0.25;
+    let targetVelX = 0.004;
+    let targetVelY = 0.007;
 
     const onMouseMove = (e) => {
-      const nx = (e.clientX / window.innerWidth - 0.5) * 0.04;
-      const ny = (e.clientY / window.innerHeight - 0.5) * 0.04;
-      targetVelY = 0.01 + nx;
-      targetVelX = 0.007 + ny;
+      const nx = (e.clientX / window.innerWidth - 0.5) * 0.024;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 0.024;
+      targetVelY = 0.006 + nx;
+      targetVelX = 0.004 + ny;
     };
     window.addEventListener("mousemove", onMouseMove);
-
-    const project = (verts, rx, ry, cx, cy, radius) => {
-      const cosX = Math.cos(rx), sinX = Math.sin(rx);
-      const cosY = Math.cos(ry), sinY = Math.sin(ry);
-      return verts.map(([vx, vy, vz]) => {
-        const x1 = vx * cosY - vz * sinY;
-        const z1 = vx * sinY + vz * cosY;
-        const y2 = vy * cosX - z1 * sinX;
-        const z2 = vy * sinX + z1 * cosX;
-        const scale = 2.7 / (2.7 - z2 * 0.65);
-        return { x: cx + x1 * radius * scale, y: cy + y2 * radius * scale, z: z2 };
-      });
-    };
 
     let raf;
     const render = (time) => {
@@ -88,96 +63,80 @@ export default function Hero3DCore() {
 
       const cx = size / 2;
       const cy = size / 2;
+      const radius = 92;
 
-      // Central core pulse aura
-      const aura = ctx.createRadialGradient(cx, cy, 2, cx, cy, 92);
-      aura.addColorStop(0, "rgba(34, 211, 238, 0.22)");
-      aura.addColorStop(0.55, "rgba(168, 85, 247, 0.08)");
-      aura.addColorStop(1, "transparent");
-      ctx.fillStyle = aura;
+      // Soft warm celestial halo
+      const halo = ctx.createRadialGradient(cx, cy, 4, cx, cy, 130);
+      halo.addColorStop(0, "rgba(244, 197, 106, 0.16)");
+      halo.addColorStop(0.55, "rgba(167, 139, 250, 0.07)");
+      halo.addColorStop(1, "transparent");
+      ctx.fillStyle = halo;
       ctx.beginPath();
-      ctx.arc(cx, cy, 92, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 130, 0, Math.PI * 2);
       ctx.fill();
 
-      // Perimeter HUD Calibration Reticle Ticks
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(time * 0.00025);
-      for (let t = 0; t < 24; t++) {
-        const a = (t / 24) * Math.PI * 2;
-        const r1 = t % 6 === 0 ? 132 : 137;
-        const r2 = 143;
-        ctx.strokeStyle = t % 6 === 0 ? "rgba(34, 211, 238, 0.55)" : "rgba(148, 163, 184, 0.22)";
-        ctx.lineWidth = t % 6 === 0 ? 1.6 : 1;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
-        ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
-        ctx.stroke();
-      }
-      ctx.restore();
-
-      // 3 Inclined Holographic Orbital Rings with Electron Nodes
-      const ringConfigs = [
-        { tilt: time * 0.0006, ry: 0.34, rx: 124, color: "rgba(34, 211, 238, 0.38)", nodeColor: "#22d3ee", speed: 0.0022 },
-        { tilt: -time * 0.0008 + 1.05, ry: 0.38, rx: 112, color: "rgba(236, 72, 153, 0.32)", nodeColor: "#ec4899", speed: -0.0028 },
-        { tilt: time * 0.00045 + 2.1, ry: 0.32, rx: 100, color: "rgba(168, 85, 247, 0.34)", nodeColor: "#a855f7", speed: 0.0031 }
+      // Delicate Astrolabe Elliptical Orbits
+      const rings = [
+        { rot: time * 0.00038, ry: 0.34, rad: 146, col: "rgba(244, 197, 106, 0.35)", bead: "#f4c56a", speed: 0.0014 },
+        { rot: -time * 0.00046 + 0.9, ry: 0.38, rad: 132, col: "rgba(196, 181, 253, 0.28)", bead: "#c4b5fd", speed: -0.0018 },
+        { rot: time * 0.0003 + 2.0, ry: 0.30, rad: 116, col: "rgba(244, 114, 182, 0.24)", bead: "#f9a8d4", speed: 0.0021 }
       ];
-      ringConfigs.forEach((rc) => {
+
+      rings.forEach((rg) => {
         ctx.save();
         ctx.translate(cx, cy);
-        ctx.rotate(rc.tilt);
-        ctx.scale(1, rc.ry);
-        ctx.strokeStyle = rc.color;
-        ctx.lineWidth = 1.3;
+        ctx.rotate(rg.rot);
+        ctx.scale(1, rg.ry);
+        ctx.strokeStyle = rg.col;
+        ctx.lineWidth = 1.25;
         ctx.beginPath();
-        ctx.arc(0, 0, rc.rx, 0, Math.PI * 2);
+        ctx.arc(0, 0, rg.rad, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Orbiting telemetry particle on ring
-        const nodeA = time * rc.speed;
-        ctx.fillStyle = rc.nodeColor;
-        ctx.shadowColor = rc.nodeColor;
+        const bAngle = time * rg.speed;
+        ctx.fillStyle = rg.bead;
+        ctx.shadowColor = rg.bead;
         ctx.shadowBlur = 10;
         ctx.beginPath();
-        ctx.arc(Math.cos(nodeA) * rc.rx, Math.sin(nodeA) * rc.rx, 3.6, 0, Math.PI * 2);
+        ctx.arc(Math.cos(bAngle) * rg.rad, Math.sin(bAngle) * rg.rad, 3.8, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       });
 
-      // Inner Octahedron (counter-rotating)
-      const projOct = project(octVerts, -angleX * 1.4, -angleY * 1.3, cx, cy, 42);
-      octEdges.forEach(([a, b]) => {
-        ctx.strokeStyle = "rgba(236, 72, 153, 0.58)";
-        ctx.lineWidth = 1.25;
-        ctx.beginPath();
-        ctx.moveTo(projOct[a].x, projOct[a].y);
-        ctx.lineTo(projOct[b].x, projOct[b].y);
-        ctx.stroke();
+      // Project sculptural icosahedron
+      const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+      const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+
+      const projected = vertices.map(([vx, vy, vz]) => {
+        const x1 = vx * cosY - vz * sinY;
+        const z1 = vx * sinY + vz * cosY;
+        const y2 = vy * cosX - z1 * sinX;
+        const z2 = vy * sinX + z1 * cosX;
+        const scale = 2.8 / (2.8 - z2 * 0.6);
+        return { x: cx + x1 * radius * scale, y: cy + y2 * radius * scale, z: z2 };
       });
 
-      // Outer Icosahedron
-      const projIco = project(icoVerts, angleX, angleY, cx, cy, 86);
-      icoEdges.forEach(([a, b]) => {
-        const pa = projIco[a], pb = projIco[b];
-        const depthAlpha = Math.max(0.2, Math.min(0.95, (pa.z + pb.z + 2) / 3.4));
+      edges.forEach(([a, b]) => {
+        const pa = projected[a], pb = projected[b];
+        const depthAlpha = Math.max(0.18, Math.min(0.9, (pa.z + pb.z + 2) / 3.4));
         const grad = ctx.createLinearGradient(pa.x, pa.y, pb.x, pb.y);
-        grad.addColorStop(0, `rgba(34, 211, 238, ${depthAlpha})`);
-        grad.addColorStop(1, `rgba(168, 85, 247, ${depthAlpha})`);
+        grad.addColorStop(0, `rgba(244, 197, 106, ${depthAlpha})`);
+        grad.addColorStop(1, `rgba(196, 181, 253, ${depthAlpha * 0.85})`);
         ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.65;
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(pa.x, pa.y);
         ctx.lineTo(pb.x, pb.y);
         ctx.stroke();
       });
 
-      projIco.forEach((p) => {
-        const alpha = Math.max(0.3, Math.min(1, (p.z + 1.2) / 2.2));
-        ctx.fillStyle = `rgba(34, 211, 238, ${alpha})`;
-        ctx.shadowColor = "rgba(34, 211, 238, 0.95)";
-        ctx.shadowBlur = 9;
+      projected.forEach((p) => {
+        const alpha = Math.max(0.28, Math.min(1, (p.z + 1.2) / 2.2));
+        ctx.fillStyle = `rgba(254, 243, 199, ${alpha})`;
+        ctx.shadowColor = "rgba(244, 197, 106, 0.9)";
+        ctx.shadowBlur = 8;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 2.8, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, 2.6, 0, Math.PI * 2);
         ctx.fill();
         ctx.shadowBlur = 0;
       });
@@ -190,5 +149,5 @@ export default function Hero3DCore() {
     };
   }, []);
 
-  return <canvas ref={canvasRef} className="w-[260px] h-[260px] sm:w-[300px] sm:h-[300px] mx-auto" />;
+  return <canvas ref={canvasRef} className="w-[270px] h-[270px] sm:w-[330px] sm:h-[330px] mx-auto" />;
 }

@@ -3,15 +3,15 @@
 @layer base {
   html {
     scroll-behavior: auto;
-    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   }
 
   h1, h2, h3, .font-display {
-    font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
+    font-family: "Syne", "Plus Jakarta Sans", system-ui, sans-serif;
   }
 
-  .font-cyber {
-    font-family: "Orbitron", "Space Grotesk", sans-serif;
+  .font-editorial {
+    font-family: "Cormorant Garamond", Georgia, serif;
   }
 
   code, pre, .font-mono {
@@ -20,91 +20,71 @@
 }
 
 .text-gradient {
-  background: linear-gradient(120deg, #22d3ee 0%, #818cf8 45%, #ec4899 95%);
+  background: linear-gradient(125deg, #fff6e0 0%, #f4c56a 35%, #c4b5fd 72%, #f472b6 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-.glass-panel {
-  background: rgba(10, 16, 34, 0.64);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(56, 189, 248, 0.16);
+.text-gold {
+  background: linear-gradient(135deg, #fef3c7 0%, #f4c56a 50%, #d99b38 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-.cyber-grid {
-  background-image:
-    linear-gradient(to right, rgba(34, 211, 238, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(129, 140, 248, 0.045) 1px, transparent 1px);
-  background-size: 46px 46px;
+.aether-panel {
+  background: linear-gradient(160deg, rgba(16, 15, 29, 0.72) 0%, rgba(7, 7, 15, 0.84) 100%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.085);
 }
 
-.scanline-overlay {
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0px,
-    transparent 2px,
-    rgba(34, 211, 238, 0.018) 3px,
-    transparent 4px
-  );
-  pointer-events: none;
-}
-
-.hud-frame {
+.aether-card-glow {
   position: relative;
+  transition: border-color 0.35s ease, transform 0.35s ease;
 }
 
-.hud-frame::after {
+.aether-card-glow::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -1px;
   border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(244, 197, 106, 0.45),
+    rgba(167, 139, 250, 0.25) 45%,
+    rgba(255, 255, 255, 0.06) 80%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
   pointer-events: none;
-  background:
-    linear-gradient(to right, rgba(34, 211, 238, 0.7) 14px, transparent 14px) top left / 100% 1.5px no-repeat,
-    linear-gradient(to bottom, rgba(34, 211, 238, 0.7) 14px, transparent 14px) top left / 1.5px 100% no-repeat,
-    linear-gradient(to left, rgba(236, 72, 153, 0.7) 14px, transparent 14px) bottom right / 100% 1.5px no-repeat,
-    linear-gradient(to top, rgba(236, 72, 153, 0.7) 14px, transparent 14px) bottom right / 1.5px 100% no-repeat;
-  opacity: 0.75;
+  opacity: 0.55;
+  transition: opacity 0.35s ease;
 }
 
-@keyframes floatSlow {
+.aether-card-glow:hover::before {
+  opacity: 1;
+}
+
+@keyframes floatSmooth {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-9px); }
+  50% { transform: translateY(-10px); }
 }
 
 .animate-float-slow {
-  animation: floatSlow 5s ease-in-out infinite;
+  animation: floatSmooth 6s ease-in-out infinite;
 }
 
-@keyframes spinSlow {
+@keyframes slowOrbit {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
-.animate-spin-slow {
-  animation: spinSlow 22s linear infinite;
-}
-
-@keyframes spinReverse {
-  from { transform: rotate(360deg); }
-  to { transform: rotate(0deg); }
-}
-
-.animate-spin-reverse {
-  animation: spinReverse 16s linear infinite;
-}
-
-@keyframes scanSweep {
-  0% { transform: translateY(-100%); opacity: 0; }
-  20% { opacity: 0.5; }
-  80% { opacity: 0.5; }
-  100% { transform: translateY(420%); opacity: 0; }
-}
-
-.animate-scan-sweep {
-  animation: scanSweep 4.8s ease-in-out infinite;
+.animate-orbit-slow {
+  animation: slowOrbit 36s linear infinite;
 }
 
 @keyframes marqueeScroll {
@@ -118,47 +98,47 @@
 }
 
 .animate-marquee {
-  animation: marqueeScroll 26s linear infinite;
+  animation: marqueeScroll 30s linear infinite;
 }
 
 .animate-marquee-reverse {
-  animation: marqueeScrollReverse 30s linear infinite;
+  animation: marqueeScrollReverse 34s linear infinite;
 }
 
-@property --holo-angle {
+@property --shimmer-angle {
   syntax: "<angle>";
   initial-value: 0deg;
   inherits: false;
 }
 
-@keyframes holoSpin {
+@keyframes shimmerSpin {
   to {
-    --holo-angle: 360deg;
+    --shimmer-angle: 360deg;
   }
 }
 
-.holo-border {
+.celestial-border {
   position: relative;
 }
 
-.holo-border::before {
+.celestial-border::before {
   content: "";
   position: absolute;
   inset: -1px;
   border-radius: inherit;
-  padding: 1.5px;
+  padding: 1.25px;
   background: conic-gradient(
-    from var(--holo-angle),
-    rgba(34, 211, 238, 0.9),
-    rgba(168, 85, 247, 0.78),
-    rgba(236, 72, 153, 0.9),
-    transparent 38%,
-    transparent 68%,
-    rgba(34, 211, 238, 0.9)
+    from var(--shimmer-angle),
+    rgba(244, 197, 106, 0.78),
+    rgba(167, 139, 250, 0.52),
+    rgba(244, 114, 182, 0.48),
+    transparent 35%,
+    transparent 72%,
+    rgba(244, 197, 106, 0.78)
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  animation: holoSpin 5s linear infinite;
+  animation: shimmerSpin 9s linear infinite;
   pointer-events: none;
 }
