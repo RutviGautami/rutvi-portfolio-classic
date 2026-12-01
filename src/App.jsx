@@ -866,7 +866,6 @@ export default function App() {
                 <div className="flex flex-wrap gap-2">
                   {[
                     { label: "LeetCode", href: PROFILE.leetcode },
-                    { label: "Codeforces", href: PROFILE.codeforces },
                     { label: "HackerRank", href: PROFILE.hackerrank },
                     { label: "GitHub", href: PROFILE.github }
                   ].map((item) => (

@@ -9,7 +9,6 @@ export const PROFILE = {
   linkedin: "https://www.linkedin.com/in/rutvi-g-6229153ab",
   github: "https://github.com/RutviGautami",
   leetcode: "https://leetcode.com/u/Rutvi_Gautami",
-  codeforces: "https://codeforces.com/profile/Rutvi_G",
   hackerrank: "https://hackerrank.com/h24010101077",
   techfestDrive: "https://drive.google.com/drive/folders/18NwYG5ozi4XSRpTpFOR3gVWNyF49DBDa?usp=sharing"
 };
@@ -198,7 +197,7 @@ export const TARGET_ROLES = [
     pitch:
       "Rooted in Data Structures & Algorithms (C, Java, Python), OOP, and competitive programming — strengthened by 6 months mentoring undergraduates through Data Structures labs.",
     proofPoints: [
-      "1st Position in a competitive HackerRank coding contest; active on LeetCode & Codeforces.",
+      "1st Position in a competitive HackerRank coding contest; active on LeetCode & HackerRank.",
       "6 months as Teaching Assistant guiding students on pointers, recursion, trees, and complexity.",
       "Shipped multi-layered SPMS (ASP.NET Core + React) and SMMS (Express + SQL + React) systems."
     ],

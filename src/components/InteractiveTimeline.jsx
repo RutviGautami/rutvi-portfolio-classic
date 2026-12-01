@@ -67,8 +67,8 @@ const TIMELINE_EVENTS = [
     icon: Trophy,
     iconColor: "text-[#5eead4]",
     description:
-      "Secured 1st Position in a timed algorithmic coding competition on HackerRank; active problem-solver practicing problem modeling across LeetCode, Codeforces, and HackerRank.",
-    tags: ["Algorithm Design", "Time Optimization", "LeetCode", "Codeforces"]
+      "Secured 1st Position in a timed algorithmic coding competition on HackerRank; active problem-solver practicing problem modeling across LeetCode and HackerRank.",
+    tags: ["Algorithm Design", "Time Optimization", "LeetCode", "HackerRank"]
   },
   {
     id: "techfest",
