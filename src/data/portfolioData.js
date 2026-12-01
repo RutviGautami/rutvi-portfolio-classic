@@ -6,7 +6,7 @@ export const PROFILE = {
   location: "Gondal, Gujarat, India",
   email: "rutvigautami1@gmail.com",
   phone: "+91 8320325774",
-  linkedin: "https://www.linkedin.com/in/RutviGautami",
+  linkedin: "https://www.linkedin.com/in/rutvi-g-6229153ab",
   github: "https://github.com/RutviGautami",
   leetcode: "https://leetcode.com/u/Rutvi_Gautami",
   codeforces: "https://codeforces.com/profile/Rutvi_G",
